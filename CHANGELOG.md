@@ -4,6 +4,23 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 
 ## [Unreleased]
 
+### Seguridad
+- «Abrir aplicación» ya no puede ejecutar un binario cualquiera del sistema (por ejemplo, `poweroff`) sin pasar por la aprobación de permisos.
+
+### Corregido
+- Taki sigue funcionando si no hay micrófono o no se puede descargar el modelo de voz, y vuelve a intentarlo.
+- Un archivo de notas, recordatorios o memoria dañado se aparta en lugar de sobrescribirse.
+- Un fallo al avisar ya no detiene los demás recordatorios, y *No molestar* los aplaza en vez de borrarlos.
+- Las consultas a Gemini tienen un tiempo máximo de espera.
+- `install.sh` ya no borra la aplicación si se ejecuta desde la carpeta instalada.
+- Los errores del motor en las versiones empaquetadas quedan en `taki-engine.log`.
+- `LICENSE` contiene el texto oficial de Apache 2.0.
+
+### Pruebas
+- Los smoke tests de las ventanas Qt se ejecutan en CI y la prueba de la hora ya no depende del reloj.
+
+## [0.1.0] - 2026-12-25
+
 ### Añadido
 - Identidad completa de **Taki** con emblema original animado (estrella y órbita) en Escritorio 3D, Isla, Panorama y Notch.
 - **6 diseños visuales sincronizados** en modo oscuro y claro: **Hoshi**, **Sora**, **Iro**, **Washi**, **Suisei** y **Kagami** (con lente óptica refractiva).
