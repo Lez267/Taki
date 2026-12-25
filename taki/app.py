@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 import threading
 import time
 import unicodedata
@@ -390,6 +391,17 @@ def modo_pulsar(procesar, voz: Voz, oido: Oido, ui: Optional[TakiUI], silenciado
         procesar(texto, texto)
 
 
+MENSAJE_FALLO_ESCUCHA = (
+    "No puedo escucharte ahora: revisa que haya un micrófono conectado y, si es la primera vez, "
+    "que tengas internet para descargar el modelo de voz. Puedes seguir escribiéndome."
+)
+ESPERAS_REINTENTO_ESCUCHA = (2.0, 5.0, 15.0, 30.0)
+
+
+def _registrar_fallo_escucha(exc: Exception) -> None:
+    print(f"Escucha no disponible ({type(exc).__name__}): {exc}", file=sys.stderr, flush=True)
+
+
 def modo_continuo(
     cfg: Config,
     procesar,
@@ -405,7 +417,11 @@ def modo_continuo(
     from contextlib import nullcontext
     if not ajustes.activo("solo_atajo"):
         console.print("[cyan]Cargando reconocimiento de voz local (Whisper)...[/cyan]")
-        oido.cargar_modelo()
+        try:
+            oido.cargar_modelo()
+        except Exception as exc:
+            # El bucle lo reintentará; el chat escrito y los avisos siguen disponibles.
+            _registrar_fallo_escucha(exc)
     else:
         console.print("[bold green]Modo bajo consumo activo (Solo atajo / Discord, ~0% CPU).[/bold green]")
     listo_txt = "Taki lista." if voz.es_femenina else "Taki listo."
@@ -428,6 +444,7 @@ def modo_continuo(
         ui.publicar("esperando")
 
     seguir_hasta = 0.0
+    fallos_escucha = 0
     while not estado_rt.get("salir"):
         try:
             if estado_rt.get("microfono_apagado"):
@@ -482,6 +499,7 @@ def modo_continuo(
                     espera_inicial=espera_activa if en_seguimiento else 30.0,
                     duracion_silencio=0.70 if en_seguimiento else 0.65,
                 )
+            fallos_escucha = 0
             if version_escucha != estado_rt.get("cancelacion", 0):
                 seguir_hasta = 0.0
                 estado_rt["forzado_pendiente"] = False
@@ -567,7 +585,15 @@ def modo_continuo(
                     reproducir_chime_cierre()
                 continue
 
-            resp = procesar(mensaje, texto)
+            try:
+                resp = procesar(mensaje, texto)
+            except Exception as exc:
+                # Se escuchó bien; falló la orden. No es un problema del micrófono.
+                print(f"Orden de voz fallida ({type(exc).__name__}): {exc}", file=sys.stderr, flush=True)
+                seguir_hasta = 0.0
+                if ui:
+                    ui.publicar("error", jarvis="No pude completar esa solicitud. Puedes intentarlo de nuevo.")
+                continue
             resp_str = resp if isinstance(resp, str) else ""
             es_accion_breve = (
                 getattr(cfg, "respuestas_acciones", "completo") == "breve"
@@ -586,6 +612,21 @@ def modo_continuo(
 
         except KeyboardInterrupt:
             break
+        except Exception as exc:
+            # Sin micrófono, sin modelo o sin red: Taki sigue vivo y vuelve a intentarlo.
+            pedido_directo = (
+                time.monotonic() < estado_rt.get("forzar_hasta", 0.0) or bool(estado_rt.get("forzado_pendiente"))
+            )
+            fallos_escucha += 1
+            seguir_hasta = 0.0
+            estado_rt["forzar_hasta"] = 0.0
+            estado_rt["forzado_pendiente"] = False
+            _registrar_fallo_escucha(exc)
+            if ui and (fallos_escucha == 1 or pedido_directo):
+                ui.publicar("error", jarvis=MENSAJE_FALLO_ESCUCHA)
+            # El atajo o un cambio en Ajustes despiertan el evento y reintentan de inmediato.
+            despertar_ev.clear()
+            despertar_ev.wait(timeout=ESPERAS_REINTENTO_ESCUCHA[min(fallos_escucha, len(ESPERAS_REINTENTO_ESCUCHA)) - 1])
 
 
 def main() -> None:
