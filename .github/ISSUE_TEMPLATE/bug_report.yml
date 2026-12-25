@@ -8,36 +8,62 @@ body:
       value: |
         Gracias por ayudar a mejorar **Taki**. Completa los datos para poder reproducir el problema rápido.
         **Importante:** nunca pegues tus claves API, tokens ni el contenido de `.env`.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Resumen
+      placeholder: En una o dos frases, qué falla y a quién afecta.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Componente
+      options:
+        - Isla / Panorama
+        - Notch
+        - Escritorio 3D
+        - Voz y micrófono
+        - IA y herramientas
+        - Permisos y seguridad
+        - Notas, recordatorios y memoria
+        - Música, letras y DJ
+        - Bots de Discord / Telegram
+        - Extensión de YouTube
+        - Instalador y empaquetado
+        - Pruebas y CI
+        - Documentación y licencia
+    validations:
+      required: true
   - type: dropdown
     id: os
     attributes:
-      label: Sistema operativo
+      label: Sistemas afectados
+      description: Puedes elegir varios.
+      multiple: true
       options:
         - Linux (Wayland)
         - Linux (X11)
         - Windows 11
         - Windows 10
+        - No depende del sistema
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Versión y entorno de prueba
+      placeholder: Taki 0.1.0 · Fedora 43, GNOME · instalado desde el .tar.gz
     validations:
       required: true
   - type: dropdown
-    id: view
+    id: severity
     attributes:
-      label: Vista afectada
+      label: Gravedad
       options:
-        - Isla flotante / Panorama
-        - Notch compacto
-        - Escritorio 3D
-        - Voz / Micrófono / Wake-word
-        - Letras sincronizadas / DJ
-        - Instalador / Compilación
-        - Otro
-    validations:
-      required: true
-  - type: textarea
-    id: description
-    attributes:
-      label: ¿Qué pasó?
-      placeholder: Describe claramente qué ocurrió y qué esperabas que pasara.
+        - Alta (cierre, pérdida de datos o seguridad)
+        - Media (una función no trabaja bien)
+        - Baja (detalle o molestia)
     validations:
       required: true
   - type: textarea
@@ -51,8 +77,27 @@ body:
     validations:
       required: true
   - type: textarea
+    id: actual
+    attributes:
+      label: Resultado actual
+      placeholder: Qué ocurre.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+      placeholder: Qué debería ocurrir.
+    validations:
+      required: true
+  - type: textarea
     id: logs
     attributes:
       label: Logs o capturas (sin secretos)
       description: Pega aquí cualquier mensaje de error de consola (revisa que no incluya claves API).
       render: shell
+  - type: textarea
+    id: cause
+    attributes:
+      label: Causa probable
+      description: Opcional. Si revisaste el código, indica archivo y función.
