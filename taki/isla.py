@@ -54,14 +54,34 @@ def panel_url(value: str) -> str:
     return urlunsplit((url.scheme, url.netloc, '/', '', ''))
 
 
+# Únicas opciones que la isla puede pasar al motor. La orden se construye con estas
+# constantes, nunca con el texto recibido.
+ENGINE_FLAGS = ('--unificado', '--silencio', '--bajo-consumo')
+ENGINE_PERMISSION_MODES = ('consulta', 'supervisado', 'amplio')
+
+
+def engine_options(extra: list[str]) -> list[str]:
+    """Valida las opciones del motor contra una lista cerrada."""
+    options: list[str] = []
+    pending = [part for item in extra for part in (item.split('=', 1) if item.startswith('--permisos=') else [item])]
+    while pending:
+        item = pending.pop(0)
+        if item in ENGINE_FLAGS:
+            options.append(ENGINE_FLAGS[ENGINE_FLAGS.index(item)])
+        elif item == '--permisos' and pending and pending[0] in ENGINE_PERMISSION_MODES:
+            options += ['--permisos', ENGINE_PERMISSION_MODES[ENGINE_PERMISSION_MODES.index(pending.pop(0))]]
+        else:
+            raise ValueError(
+                f'Opción no compatible con la isla: {item}. Se admiten {", ".join(ENGINE_FLAGS)} y --permisos '
+                f'({", ".join(ENGINE_PERMISSION_MODES)}). La isla administra la ventana y el puerto; para escribir usa su campo de texto.')
+    return options
+
+
 def child_command(port: int, extra: list[str]) -> list[str]:
     if not 1 <= port <= 65535:
         raise ValueError('Puerto fuera de rango.')
-    forbidden = {'--puerto', '--ui', '--sin-ui', '--sin-ventana', '--isla', '--texto', '--pulsar'}
-    if any(item.split('=', 1)[0] in forbidden for item in extra):
-        raise ValueError('La isla administra la ventana y el puerto; --texto y --pulsar requieren entrada de consola y no son compatibles. Usa el campo de texto de la isla.')
     prefix=[sys.executable,'--engine'] if getattr(sys,'frozen',False) else [sys.executable,'-m','taki.app']
-    return [*prefix, '--ui', '--sin-ventana', '--puerto', str(port), *extra]
+    return [*prefix, '--ui', '--sin-ventana', '--puerto', str(port), *engine_options(extra)]
 
 
 def probe_health(origin: str, token: str | None = None) -> bool:
