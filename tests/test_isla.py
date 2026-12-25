@@ -1,6 +1,7 @@
 """Native shell boundaries: geometry, trusted URLs, ownership and safe demo."""
 import http.client
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -135,6 +136,29 @@ class IslaTests(unittest.TestCase):
         self.assertEqual(kw_frozen['stdout'], subprocess.DEVNULL)
         self.assertEqual(kw_frozen['stderr'], subprocess.DEVNULL)
         self.assertNotIn('creationflags', kw_frozen)
+
+    def test_engine_errors_reach_the_log_named_in_the_message(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import taki.isla as isla
+
+        script = "import sys;print('conversación privada');sys.stderr.write('fallo del motor\\n');sys.exit(3)"
+        with tempfile.TemporaryDirectory() as directory, \
+             mock.patch.object(isla, 'DATOS_DIR', Path(directory)), \
+             mock.patch.object(isla.sys, 'frozen', True, create=True), \
+             mock.patch.object(isla, 'child_command', return_value=[sys.executable, '-c', script]):
+            log = Path(directory) / 'taki-engine.log'
+            log.write_bytes(b'x' * (isla.ENGINE_LOG_MAX_BYTES + 1))
+            with self.assertRaises(RuntimeError) as error:
+                isla.launch_child([], timeout=15)
+            self.assertIn(str(log), str(error.exception))
+            contenido = log.read_text(encoding='utf-8')
+            self.assertIn('fallo del motor', contenido)
+            self.assertNotIn('conversación privada', contenido)
+            self.assertTrue((Path(directory) / 'taki-engine.log.1').is_file())
+            if os.name == 'posix':
+                self.assertEqual(log.stat().st_mode & 0o777, 0o600)
 
 
 if __name__ == '__main__':
