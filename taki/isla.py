@@ -18,7 +18,7 @@ import time
 from urllib.parse import urlsplit, urlunsplit
 import webbrowser
 
-from .rutas import BASE_DIR
+from .rutas import BASE_DIR, DATOS_DIR
 
 
 def island_geometry(available, width, height, placement=None, top_flush=False):
@@ -54,14 +54,34 @@ def panel_url(value: str) -> str:
     return urlunsplit((url.scheme, url.netloc, '/', '', ''))
 
 
+# Únicas opciones que la isla puede pasar al motor. La orden se construye con estas
+# constantes, nunca con el texto recibido.
+ENGINE_FLAGS = ('--unificado', '--silencio', '--bajo-consumo')
+ENGINE_PERMISSION_MODES = ('consulta', 'supervisado', 'amplio')
+
+
+def engine_options(extra: list[str]) -> list[str]:
+    """Valida las opciones del motor contra una lista cerrada."""
+    options: list[str] = []
+    pending = [part for item in extra for part in (item.split('=', 1) if item.startswith('--permisos=') else [item])]
+    while pending:
+        item = pending.pop(0)
+        if item in ENGINE_FLAGS:
+            options.append(ENGINE_FLAGS[ENGINE_FLAGS.index(item)])
+        elif item == '--permisos' and pending and pending[0] in ENGINE_PERMISSION_MODES:
+            options += ['--permisos', ENGINE_PERMISSION_MODES[ENGINE_PERMISSION_MODES.index(pending.pop(0))]]
+        else:
+            raise ValueError(
+                f'Opción no compatible con la isla: {item}. Se admiten {", ".join(ENGINE_FLAGS)} y --permisos '
+                f'({", ".join(ENGINE_PERMISSION_MODES)}). La isla administra la ventana y el puerto; para escribir usa su campo de texto.')
+    return options
+
+
 def child_command(port: int, extra: list[str]) -> list[str]:
     if not 1 <= port <= 65535:
         raise ValueError('Puerto fuera de rango.')
-    forbidden = {'--puerto', '--ui', '--sin-ui', '--sin-ventana', '--isla', '--texto', '--pulsar'}
-    if any(item.split('=', 1)[0] in forbidden for item in extra):
-        raise ValueError('La isla administra la ventana y el puerto; --texto y --pulsar requieren entrada de consola y no son compatibles. Usa el campo de texto de la isla.')
     prefix=[sys.executable,'--engine'] if getattr(sys,'frozen',False) else [sys.executable,'-m','taki.app']
-    return [*prefix, '--ui', '--sin-ventana', '--puerto', str(port), *extra]
+    return [*prefix, '--ui', '--sin-ventana', '--puerto', str(port), *engine_options(extra)]
 
 
 def probe_health(origin: str, token: str | None = None) -> bool:
@@ -101,13 +121,44 @@ def stop_child(child):
             child.wait(timeout=5)
 
 
-def _child_popen_kwargs(env: dict[str, str]) -> dict:
+ENGINE_LOG_MAX_BYTES = 1_000_000
+
+
+def _engine_without_console() -> bool:
+    return os.name == 'nt' or bool(getattr(sys, 'frozen', False))
+
+
+def _engine_log_path() -> Path:
+    return DATOS_DIR / 'taki-engine.log'
+
+
+def _open_engine_log():
+    """Abre el registro de errores del motor; conserva una sola copia anterior."""
+    path = _engine_log_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            if path.stat().st_size > ENGINE_LOG_MAX_BYTES:
+                path.replace(path.with_name(path.name + '.1'))
+        except OSError:
+            pass  # No existe todavía o Windows lo tiene abierto: se sigue escribiendo al final.
+        return open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), 'ab')
+    except OSError:
+        return None
+
+
+def _engine_error_hint() -> str:
+    return f'Revisa {_engine_log_path()}.' if _engine_without_console() else 'Revisa la consola.'
+
+
+def _child_popen_kwargs(env: dict[str, str], error_log=None) -> dict:
     """Construye opciones de subprocess.Popen seguras en ejecutables GUI de Windows y Linux."""
     kwargs: dict = {'cwd': BASE_DIR, 'env': env, 'stdin': subprocess.DEVNULL}
-    if os.name == 'nt' or getattr(sys, 'frozen', False):
+    if _engine_without_console():
         # En Windows sin consola (runw.exe) redirigir solo stdin falla al duplicar stdout/stderr inválidos.
+        # La salida normal incluye la conversación, así que solo se registran los errores.
         kwargs['stdout'] = subprocess.DEVNULL
-        kwargs['stderr'] = subprocess.DEVNULL
+        kwargs['stderr'] = subprocess.DEVNULL if error_log is None else error_log
     if os.name == 'nt':
         kwargs['creationflags'] = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
     return kwargs
@@ -119,7 +170,12 @@ def launch_child(extra: list[str], timeout: float = 90):
         port = reservation.getsockname()[1]
     token = secrets.token_urlsafe(32)
     env = dict(os.environ, TAKI_ISLA_TOKEN=token, TAKI_PARENT_PID=str(os.getpid()))
-    child = subprocess.Popen(child_command(port, extra), **_child_popen_kwargs(env))
+    error_log = _open_engine_log() if _engine_without_console() else None
+    try:
+        child = subprocess.Popen(child_command(port, extra), **_child_popen_kwargs(env, error_log))
+    finally:
+        if error_log is not None:
+            error_log.close()  # El motor conserva su propia copia del descriptor.
     child.taki_token=token
     origin = f'http://127.0.0.1:{port}'
     child.taki_origin=origin
@@ -127,8 +183,7 @@ def launch_child(extra: list[str], timeout: float = 90):
     try:
         while time.monotonic() < deadline:
             if child.poll() is not None:
-                detalle = 'Revisa taki-engine.log.' if getattr(sys, 'frozen', False) else 'Revisa la consola.'
-                raise RuntimeError(f'El asistente terminó al iniciar (código {child.returncode}). {detalle}')
+                raise RuntimeError(f'El asistente terminó al iniciar (código {child.returncode}). {_engine_error_hint()}')
             if probe_health(origin, token):
                 # Confirm it has not exited while an unrelated process answered.
                 if child.poll() is None:
@@ -525,7 +580,7 @@ def run_desktop(qt, url: str, screen_index: int, child=None, controller=None) ->
             if child.poll() is not None:
                 timer.stop()
                 if child.returncode:
-                    Widgets.QMessageBox.warning(window, 'Taki', 'El asistente se cerró. Revisa datos/taki.log para conocer el error.')
+                    Widgets.QMessageBox.warning(window, 'Taki', f'El asistente se cerró. {_engine_error_hint()}')
                 app.quit()
         timer.timeout.connect(check_child)
         timer.start(1000)
