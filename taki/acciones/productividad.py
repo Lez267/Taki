@@ -8,6 +8,20 @@ from __future__ import annotations
 import re
 import time
 from datetime import datetime, timedelta
+from functools import wraps
+
+from ..persistencia import DatosIlegibles
+
+
+def _sin_perder_datos(funcion):
+    """Si los datos no se pueden leer, lo explica en lugar de sobrescribirlos."""
+    @wraps(funcion)
+    def protegida(*args, **kwargs):
+        try:
+            return funcion(*args, **kwargs)
+        except DatosIlegibles as exc:
+            return f"No hice ningún cambio para no perder tus datos. {exc}"
+    return protegida
 
 
 def recordar(contexto, texto: str, categoria: str = "general") -> str:
@@ -25,6 +39,7 @@ def ver_recuerdos(contexto) -> str:
     return "\n".join(f"- [{i['categoria']}] {i['texto']}" for i in items)
 
 
+@_sin_perder_datos
 def crear_recordatorio(
     contexto,
     mensaje: str,
@@ -71,7 +86,7 @@ def crear_recordatorio(
         "preavisado": False,
     }
     with contexto._datos_lock:
-        items = contexto._leer_json_lista(contexto.cfg.recordatorios_path)
+        items = contexto._leer_json_lista_para_editar(contexto.cfg.recordatorios_path)
         items.append(nuevo)
         items.sort(key=lambda x: x.get("cuando", ""))
         contexto._guardar_json_lista(contexto.cfg.recordatorios_path, items)
@@ -108,11 +123,12 @@ def ver_recordatorios(contexto) -> str:
     return "\n".join(lineas) if lineas else "No tienes recordatorios pendientes."
 
 
+@_sin_perder_datos
 def confirmar_recordatorio(contexto, busqueda: str = "") -> str:
     q = contexto._norm(busqueda.strip())
     confirmados: list[str] = []
     with contexto._datos_lock:
-        items = contexto._leer_json_lista(contexto.cfg.recordatorios_path)
+        items = contexto._leer_json_lista_para_editar(contexto.cfg.recordatorios_path)
         restantes: list[dict] = []
         for r in items:
             es_pend = bool(r.get("pendiente_confirmacion", False))
@@ -138,12 +154,13 @@ def tiene_pendientes_confirmacion(contexto) -> bool:
     return any(bool(r.get("pendiente_confirmacion", False)) for r in items)
 
 
+@_sin_perder_datos
 def eliminar_recordatorio(contexto, busqueda: str) -> str:
     q = contexto._norm(busqueda.strip())
     if not q:
         return "Dime qué recordatorio quieres borrar."
     with contexto._datos_lock:
-        items = contexto._leer_json_lista(contexto.cfg.recordatorios_path)
+        items = contexto._leer_json_lista_para_editar(contexto.cfg.recordatorios_path)
         if q in ("todos", "todo"):
             n = len(items)
             contexto._guardar_json_lista(contexto.cfg.recordatorios_path, [])
@@ -156,6 +173,7 @@ def eliminar_recordatorio(contexto, busqueda: str) -> str:
     return f"No encontré ningún recordatorio con '{busqueda}'."
 
 
+@_sin_perder_datos
 def guardar_nota(contexto, titulo: str, contenido: str, agregar: bool = False) -> str:
     tit = titulo.strip() or "Nota rápida"
     txt = contenido.strip()
@@ -163,7 +181,7 @@ def guardar_nota(contexto, titulo: str, contenido: str, agregar: bool = False) -
         return "La nota no puede estar vacía."
     ahora_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     with contexto._datos_lock:
-        notas = contexto._leer_json_lista(contexto.cfg.notas_path)
+        notas = contexto._leer_json_lista_para_editar(contexto.cfg.notas_path)
         objetivo = None
         for n in notas:
             if contexto._norm(n.get("titulo", "")) == contexto._norm(tit):
@@ -201,12 +219,13 @@ def leer_notas(contexto, busqueda: str = "") -> str:
     )
 
 
+@_sin_perder_datos
 def borrar_nota(contexto, busqueda: str) -> str:
     q = contexto._norm(busqueda.strip())
     if not q:
         return "Dime el título de la nota que quieres borrar."
     with contexto._datos_lock:
-        notas = contexto._leer_json_lista(contexto.cfg.notas_path)
+        notas = contexto._leer_json_lista_para_editar(contexto.cfg.notas_path)
         nuevas = [n for n in notas if q not in contexto._norm(n.get("titulo", ""))]
         borradas = len(notas) - len(nuevas)
         if borradas:
@@ -266,7 +285,7 @@ def accion_panel_datos(contexto, data: dict) -> dict:
     elif accion in ("borrar_recordatorio", "confirmar_recordatorio"):
         rid = data.get("id")
         with contexto._datos_lock:
-            items = contexto._leer_json_lista(contexto.cfg.recordatorios_path)
+            items = contexto._leer_json_lista_para_editar(contexto.cfg.recordatorios_path)
             if rid == "todos_pendientes":
                 nuevos = [r for r in items if not r.get("pendiente_confirmacion", False)]
             else:
@@ -280,7 +299,7 @@ def accion_panel_datos(contexto, data: dict) -> dict:
     elif accion == "borrar_nota":
         tit = str(data.get("titulo", "")).strip()
         with contexto._datos_lock:
-            notas = contexto._leer_json_lista(contexto.cfg.notas_path)
+            notas = contexto._leer_json_lista_para_editar(contexto.cfg.notas_path)
             nuevas = [
                 n for n in notas
                 if str(n.get("titulo", "")).strip() != tit
