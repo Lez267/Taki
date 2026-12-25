@@ -2,6 +2,19 @@
 
 Describe brevemente qué cambia este Pull Request y por qué.
 
+Closes #
+
+## Cambios
+
+- Lista los cambios principales.
+
+## Cómo se probó
+
+| Sistema | Resultado |
+| :--- | :--- |
+| Linux | |
+| Windows | |
+
 ## Tipo de cambio
 
 - [ ] Corrección de error (bug fix)
@@ -11,8 +24,7 @@ Describe brevemente qué cambia este Pull Request y por qué.
 
 ## Comprobaciones
 
-- [ ] `python -B -m unittest discover -s tests -p "test_*.py"` pasa en verde
-- [ ] `node --test tests/test_letras_kinetic.mjs tests/test_text_transition.mjs` pasa en verde
-- [ ] `node tests/test_lyrics_race.cjs` pasa en verde
+- [ ] Las pruebas de Python y JavaScript de [CONTRIBUTING.md](https://github.com/Lez267/Taki/blob/main/CONTRIBUTING.md) pasan en verde
+- [ ] Se añadió o actualizó una prueba, o se explica por qué no hace falta
 - [ ] Sin claves API, archivos `.env`, `datos/` ni modelos `.onnx`/`.bin` incluidos
-- [ ] Si se añadió un archivo nuevo en `assets/`, se actualizó `PUBLIC_ASSETS` en `tools/build_windows.py`
+- [ ] Los archivos nuevos en `assets/`, si los hay, están en `PUBLIC_ASSETS` de `tools/build_windows.py`
