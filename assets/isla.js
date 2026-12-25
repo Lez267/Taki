@@ -4,6 +4,8 @@
   const $ = id => document.getElementById(id);
   const island = $('island');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Pellizcar el touchpad (Ctrl + rueda para el navegador) ampliaría la isla como si fuera una página web.
+  window.addEventListener('wheel', event => { if (event.ctrlKey) event.preventDefault(); }, {passive:false,capture:true});
   const labels = {reposo:'Taki',escuchando:'Te escucho',pensando:'Un momento',hablando:'Taki',musica:'Música',clima:'El clima',agenda:'Tu agenda',permiso:'Necesito tu permiso',recordatorio:'Es hora de recordarlo',ejecutando:'En marcha',error:'Revisa la conexión'};
   const descriptions = {reposo:'Aquí, cuando me necesites',escuchando:'Puedes hablar con naturalidad',pensando:'Estoy conectando las ideas…',hablando:'Tengo algo para ti',musica:'Un momento para escuchar',clima:'El cielo de tu ciudad',agenda:'Tus próximos momentos',permiso:'Tú tienes la última palabra',recordatorio:'Tienes un recordatorio pendiente',ejecutando:'Me estoy ocupando de ello',error:'Intentando reconectar…'};
   const aliases = {idle:'reposo',listening:'escuchando',thinking:'pensando',speaking:'hablando',music:'musica',permission:'permiso',reminder:'recordatorio',executing:'ejecutando',listo:'reposo',inactivo:'reposo',esperando:'reposo'};
