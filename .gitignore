@@ -1,0 +1,16 @@
+.venv/
+.env
+datos/
+__pycache__/
+*.pyc
+
+work/
+
+.pytest_cache/
+
+.ruff_cache/
+
+build/
+dist/
+extension/dist/
+.venv-build/

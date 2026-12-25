@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Taki · Isla</title>
+  <link rel="stylesheet" href="/assets/isla.css">
+  <link rel="stylesheet" href="/assets/isla-tema.css">
+  <link rel="stylesheet" href="/assets/taki-star.css">
+  <link rel="stylesheet" href="/assets/text-transition.css">
+  <script src="/assets/gsap.min.js" defer></script>
+  <link rel="stylesheet" href="/assets/letras.css">
+  <link rel="stylesheet" href="/assets/notch-tools.css">
+  <script src="/assets/text-transition.js" defer></script>
+  <script src="/assets/letras.js" defer></script>
+  <script src="/assets/notch-tools.js" defer></script>
+  <script src="/assets/liquid-glass.js" defer></script>
+  <script src="/assets/taki-star.js" defer></script>
+  <script src="/assets/isla-widgets-transporte.js" defer></script>
+  <script src="/assets/isla-widgets-estado.js" defer></script>
+  <script src="/assets/isla-widgets-clima.js" defer></script>
+  <script src="/assets/isla-widgets-agenda.js" defer></script>
+  <script src="/assets/isla-widgets-musica.js" defer></script>
+  <script src="/assets/isla-widgets-sistema.js" defer></script>
+  <script src="/assets/isla-widgets.js" defer></script>
+  <script src="/assets/isla.js" defer></script>
+  <script src="/assets/isla-tema.js" defer></script>
+  <script src="/assets/escritorio-preferencias.js" defer></script>
+  <script src="/assets/perfil-preferencias.js" defer></script>
+  <script src="/assets/voz-preferencias.js" defer></script>
+</head>
+<body>
+  <main id="island" class="island" tabindex="0" data-state="reposo" aria-label="Asistente Taki">
+    <svg class="notch-ear is-left" viewBox="0 0 14 14" aria-hidden="true"><path d="M0 0h14v14C14 6.27 7.73 0 0 0Z"/></svg>
+    <svg class="notch-ear is-right" viewBox="0 0 14 14" aria-hidden="true"><path d="M14 0H0v14C0 6.27 6.27 0 14 0Z"/></svg>
+    <section id="notch-bar" class="notch-bar" aria-label="Notch compacto de Taki" hidden>
+      <button id="notch-bar-toggle" class="notch-bar-toggle" type="button" aria-expanded="false" aria-controls="notch-shelf">
+        <span id="notch-avatar" class="notch-avatar" aria-hidden="true"></span>
+        <img id="notch-bar-art" class="notch-bar-art" alt="" hidden>
+        <span id="notch-bar-main" class="notch-bar-main">Taki</span>
+        <span id="notch-bar-eq" class="notch-bar-eq" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></span>
+        <span id="notch-bar-meta" class="notch-bar-meta"></span>
+      </button>
+      <button id="notch-bar-mic" class="notch-mini-btn" type="button" aria-label="Hablar con Taki" title="Hablar con Taki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v3M9 21h6"/></svg></button>
+    </section>
+    <section id="notch-shelf" class="notch-shelf" aria-label="Bandeja del Notch" hidden>
+      <div class="notch-shelf-head">
+        <div class="notch-shelf-nav" role="tablist" aria-label="Vistas del Notch">
+          <button id="notch-shelf-home" class="notch-pill active" type="button" role="tab" aria-selected="true" data-notch-tab="home" title="Inicio del Notch"><span id="notch-shelf-avatar" class="notch-avatar is-sm" aria-hidden="true"></span><span>Taki</span></button>
+          <button class="notch-pill" type="button" role="tab" aria-selected="false" data-notch-tab="music">Música</button>
+          <button class="notch-pill" type="button" role="tab" aria-selected="false" data-notch-tab="chat">Chat</button>
+          <button class="notch-pill" type="button" role="tab" aria-selected="false" data-notch-tab="weather">Clima</button>
+          <button class="notch-pill" type="button" role="tab" aria-selected="false" data-notch-tab="system">Equipo</button>
+        </div>
+        <div class="notch-shelf-tools">
+          <button class="notch-mini-btn notch-tool-tab" type="button" role="tab" aria-selected="false" data-notch-tab="notifications" aria-label="Avisos" title="Avisos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+          <button class="notch-mini-btn notch-tool-tab" type="button" role="tab" aria-selected="false" data-notch-tab="timers" aria-label="Temporizador" title="Temporizador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></button>
+          <button class="notch-mini-btn notch-tool-tab" type="button" role="tab" aria-selected="false" data-notch-tab="notes" aria-label="Notas" title="Notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></button>
+          <span class="notch-tools-sep" aria-hidden="true"></span>
+          <span id="notch-battery" class="notch-battery" hidden></span>
+          <button id="notch-shelf-mic" class="notch-mini-btn" type="button" aria-label="Hablar con Taki" title="Hablar con Taki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v3M9 21h6"/></svg></button>
+          <button id="notch-shelf-settings" class="notch-mini-btn notch-tool-tab" type="button" role="tab" aria-selected="false" data-notch-tab="settings" aria-label="Opciones del Notch" title="Opciones y diseño"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+          <button id="notch-shelf-expand" class="notch-mini-btn" type="button" aria-label="Expandir vista completa" title="Vista completa (DJ, Diseño, Ajustes…)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+          <button id="notch-shelf-close" class="notch-mini-btn" type="button" aria-label="Contraer Notch" title="Contraer Notch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg></button>
+        </div>
+      </div>
+      <div class="notch-section-bar">
+        <h2 id="notch-section-title" class="notch-section-title">Inicio</h2>
+        <span id="notch-section-hint" class="notch-section-hint"></span>
+      </div>
+      <div id="notch-view-home" class="notch-shelf-body">
+        <div id="notch-media" class="notch-media"></div>
+        <div id="notch-agenda" class="notch-agenda"></div>
+      </div>
+      <div id="notch-view-music" class="notch-inline-view notch-view-music" hidden></div>
+      <div id="notch-view-notifications" class="notch-inline-view notch-view-tools" hidden></div>
+      <div id="notch-view-timers" class="notch-inline-view notch-view-tools" hidden></div>
+      <div id="notch-view-notes" class="notch-inline-view notch-view-tools" hidden></div>
+      <div id="notch-view-settings" class="notch-inline-view notch-view-tools" hidden></div>
+      <div id="notch-view-weather" class="notch-inline-view notch-view-weather" hidden></div>
+      <div id="notch-view-system" class="notch-inline-view notch-view-system" hidden></div>
+      <div id="notch-view-chat" class="notch-inline-view notch-view-chat" hidden></div>
+    </section>
+    <header class="island-head">
+      <div class="taki-surface" aria-hidden="true"></div>
+      <button id="avatar-button" class="avatar-button" aria-label="Abrir Taki" aria-expanded="false" aria-controls="workspace">
+        <span class="avatar" aria-hidden="true">
+          <svg class="orb taki-mark" viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="mark-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--mark-hi,#edf2e9)"/><stop offset=".45" stop-color="var(--mark-mid,#bfd2b9)"/><stop offset="1" stop-color="var(--mark-low,#7f9d88)"/></linearGradient></defs><g class="orb-body taki-symbol" fill="url(#mark-metal)"><path class="mark-left" d="M-78-42-29-13Q-23-9-23 0T-29 13L-78 42Q-83 45-83 39V26Q-83 22-79 19L-47 0-79-19Q-83-22-83-26V-39Q-83-45-78-42Z"/><rect class="mark-core" x="-12" y="-74" width="24" height="148" rx="12"/><path class="mark-right" d="M78-42 29-13Q23-9 23 0T29 13L78 42Q83 45 83 39V26Q83 22 79 19L47 0 79-19Q83-22 83-26V-39Q83-45 78-42Z"/></g></svg>
+        </span><span class="avatar-caption">Taki</span>
+      </button>
+      <button id="summary-button" class="summary" aria-expanded="false" aria-controls="workspace">
+        <span class="summary-line"><strong id="state-label">Taki</strong><span id="connection-dot" class="connection-dot" aria-hidden="true"></span></span>
+        <span id="state-text" class="state-text">Conectando…</span>
+        <span id="clock-face" class="clock-face"><span class="clock-time-line"><time id="clock-time">—:—</time><span id="clock-period"></span></span><span id="clock-date" class="clock-date"></span><span id="panorama-lyric" class="panorama-lyric" hidden></span></span>
+        <span id="widget-context" class="widget-context" hidden><span id="widget-eyebrow" class="widget-eyebrow"></span><span id="widget-title" class="widget-title"></span><span id="widget-detail" class="widget-detail"></span></span>
+      </button>
+      <span id="wave" class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <button id="voice-button" class="icon-button voice-button" aria-label="Activar voz" title="Activar voz">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v3M9 21h6"/></svg>
+      </button>
+      <button id="collapse-button" class="icon-button collapse-button" aria-label="Contraer isla" title="Contraer isla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg></button>
+    </header>
+    <section id="compact-deck" class="compact-deck" aria-label="Tarjetas de Taki" hidden>
+      <div class="compact-heading"><button id="compact-open" class="compact-open" aria-label="Abrir panel de Taki" aria-expanded="false"><span id="compact-avatar" class="compact-avatar" aria-hidden="true"></span><span>Taki</span></button><span id="compact-page-name" class="compact-page-name" aria-live="polite"></span><span id="compact-demo" class="compact-demo" hidden>Demo</span><button id="compact-expand" class="icon-button compact-action" aria-label="Expandir panel" title="Expandir panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><button id="compact-voice" class="icon-button compact-voice" aria-label="Hablar con Taki" title="Hablar con Taki"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v3M9 21h6"/></svg></button></div>
+      <p id="compact-status" class="compact-status" role="status"></p>
+      <div id="compact-weather" class="compact-weather" hidden></div>
+      <div id="compact-calendar" class="compact-calendar" hidden></div>
+      <div id="compact-agenda-list" class="compact-agenda-list" hidden></div>
+      <div id="compact-music" class="compact-music" hidden></div>
+      <p id="compact-footnote" class="compact-footnote"></p>
+    </section>
+    <nav id="compact-navigation" class="compact-navigation" aria-label="Cambiar tarjeta de la isla" hidden><button data-card="reloj" aria-label="Ver reloj" title="Reloj"></button><button data-card="clima" aria-label="Ver clima" title="Clima"></button><button data-card="agenda" aria-label="Ver calendario" title="Calendario"></button><button data-card="musica" aria-label="Ver música" title="Música"></button></nav>
+    <section id="workspace" class="workspace" hidden>
+      <div class="workspace-inner">
+        <div id="connection-banner" class="connection-banner" role="status" hidden>Sin conexión. Intentando reconectar…</div>
+        <div id="demo-banner" class="demo-banner" hidden><span>Vista de demostración</span><span>Sin acceso al asistente</span></div>
+        <div id="permission-prompt" class="permission-prompt" hidden>
+          <div class="permission-heading"><span class="permission-symbol" aria-hidden="true">?</span><div><p class="eyeline">Tu decisión</p><h1 id="permission-name">Permitir una acción</h1></div></div>
+          <p id="permission-description"></p>
+          <details id="permission-details"><summary>Ver detalles de la acción</summary><pre id="permission-arguments"></pre></details>
+          <div class="permission-actions"><button id="reject-button" class="button secondary">Rechazar</button><button id="approve-button" class="button primary">Permitir una vez</button></div>
+        </div>
+        <nav class="tabs" aria-label="Panel del asistente"><button class="tab active" data-tab="chat" aria-current="page">Chat</button><button class="tab" data-tab="agenda">Agenda <span id="agenda-count" class="count" hidden></span></button><button class="tab" data-tab="dj">DJ</button><button class="tab" data-tab="weather">Clima</button><button class="tab" data-tab="system">Equipo</button><button class="tab" data-tab="appearance">Diseño</button><button class="tab" data-tab="permissions">Ajustes <span id="permission-count" class="count" hidden></span></button><span class="tabs-tools"><button class="tab tab-icon" data-tab="notifications" aria-label="Avisos" title="Avisos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button><button class="tab tab-icon" data-tab="timers" aria-label="Temporizador" title="Temporizador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></button><button class="tab tab-icon" data-tab="notes" aria-label="Notas" title="Notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></button></span></nav>
+        <div class="ws-section-bar">
+          <h2 id="workspace-section-title" class="ws-section-title">Chat</h2>
+          <span id="workspace-section-sub" class="ws-section-sub"></span>
+        </div>
+        <section id="chat-panel" class="tab-panel" aria-label="Conversación">
+          <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"><div class="empty-state"><span class="empty-mark" aria-hidden="true">✦</span><p>Menos pendientes, más tiempo para ti.</p><span>Escribe una idea o activa el micrófono.</span><div class="chat-suggestions" aria-label="Sugerencias rápidas"><button type="button" class="chat-chip" data-prompt="¿Qué clima hace hoy?">Clima de hoy</button><button type="button" class="chat-chip" data-prompt="Recuérdame en 15 minutos tomar un descanso">Recordatorio 15 min</button><button type="button" class="chat-chip" data-prompt="¿Cómo está el rendimiento de mi equipo?">Estado del equipo</button></div></div></div>
+        </section>
+        <section id="agenda-panel" class="tab-panel agenda-panel" aria-label="Agenda" hidden>
+          <div class="calendar"><div class="calendar-date"><span id="calendar-month"></span><strong id="calendar-number"></strong><span id="calendar-weekday"></span><button id="calendar-today" type="button" class="text-button">Hoy</button></div><div class="calendar-month"><div class="calendar-nav"><h2 id="calendar-title"></h2><button id="calendar-prev" class="calendar-nav-button" aria-label="Mes anterior">‹</button><button id="calendar-next" class="calendar-nav-button" aria-label="Mes siguiente">›</button></div><div class="calendar-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div id="calendar-days" class="calendar-days" role="group" aria-label="Días del mes"></div></div></div><div class="section-heading"><h2 id="agenda-title">Tus próximos momentos</h2><button id="refresh-agenda" class="text-button">Actualizar</button></div><div id="reminders" class="reminders"></div><form id="reminder-form" class="reminder-form"><label for="reminder-text">Nuevo recordatorio</label><div class="reminder-fields"><input id="reminder-text" placeholder="¿Qué necesitas recordar?" maxlength="1000" required><label class="sr-only" for="reminder-minutes">Dentro de cuántos minutos</label><input id="reminder-minutes" type="number" min="1" max="525600" value="15" required><span>min</span><button class="icon-button" aria-label="Crear recordatorio" title="Crear recordatorio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></form></section>
+        <section id="permissions-panel" class="tab-panel settings-panel" aria-label="Ajustes" hidden><div id="permissions-inner"><div class="is-card"><div class="is-card-head"><h2>Permisos y autonomía</h2></div><label class="field-label" for="permission-mode">Autonomía de Taki</label><select id="permission-mode"><option value="consulta">Consulta · responder y consultar</option><option value="supervisado">Supervisado · supervisar acciones sensibles</option><option value="amplio">Amplio · herramientas compatibles</option></select><p id="mode-description" class="muted mode-description"></p><div id="permission-list"></div></div><details class="is-disclosure"><summary><span>Actividad reciente</span><small>Historial de decisiones</small></summary><div class="is-disclosure-body"><div id="activity-list" class="activity-list"></div></div></details></div></section>
+        <section id="dj-panel" class="tab-panel dj-panel" aria-label="DJ personal" hidden>
+          <div class="dj-subtabs" role="tablist" aria-label="Vistas de música y DJ">
+            <button type="button" class="dj-subtab active" data-dj-sub="dj" aria-selected="true">DJ personal</button>
+            <button type="button" class="dj-subtab" data-dj-sub="lyrics" aria-selected="false">Letras</button>
+          </div>
+          <div id="dj-sub-main" class="dj-sub-view">
+            <div class="dj-card dj-now-card">
+              <div class="dj-now">
+                <span class="dj-vinyl" aria-hidden="true"><img id="dj-art-img" class="dj-art-img" alt="" hidden><i></i></span>
+                <div class="dj-now-meta">
+                  <p id="dj-song" class="dj-song">Tu próxima canción</p>
+                  <p id="dj-artist" class="dj-artist">Activa el DJ para detectar música</p>
+                </div>
+                <div class="dj-now-controls">
+                  <button id="dj-prev" class="dj-ctrl" type="button" aria-label="Canción anterior" title="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 19 8.5 12 18 5v14Z"/><rect x="5" y="5" width="2" height="14" rx="1"/></svg></button>
+                  <button id="dj-play" class="dj-ctrl dj-ctrl-play" type="button" aria-label="Reproducir o pausar" title="Reproducir o pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5 19.5 12 7.5 19.5V4.5Z"/></svg></button>
+                  <button id="dj-next" class="dj-ctrl" type="button" aria-label="Siguiente canción" title="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5 15.5 12 6 19V5Z"/><rect x="17" y="5" width="2" height="14" rx="1"/></svg></button>
+                  <button id="dj-refresh" class="dj-ctrl dj-refresh-icon" type="button" aria-label="Actualizar música" title="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+                </div>
+              </div>
+              <p id="dj-status" class="muted dj-status" role="status">Apagado</p>
+              <blockquote id="dj-comment" class="dj-comment" hidden></blockquote><a id="dj-source" class="dj-source" target="_blank" rel="noopener noreferrer" hidden>Consultar la fuente del dato</a>
+            </div>
+            <form id="dj-form" class="dj-card dj-form-card">
+              <label class="dj-toggle"><span><strong>Tu DJ personal</strong><small>Un comentario breve y natural mientras escuchas música.</small></span><input id="dj-active" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span></label>
+              <div class="dj-fields"><label>Estilo<select id="dj-style"><option value="equilibrado">Natural</option><option value="tranquilo">Tranquilo</option><option value="bromista">Bromista</option></select></label><label>Frecuencia<select id="dj-interval"><option value="5">Cada 5 min</option><option value="15">Cada 15 min</option><option value="30">Cada 30 min</option><option value="60">Cada 1 hora</option><option value="120">Cada 2 horas</option></select></label><label>Bajar música al hablar<select id="dj-duck"><option value="90">Bajar 10% (queda al 90%)</option><option value="85">Bajar 15% (queda al 85%)</option><option value="70">Bajar 30% (queda al 70%)</option><option value="65">Bajar 35% (queda al 65%) ★</option><option value="50">Bajar 50% (queda al 50%)</option><option value="30">Bajar 70% (queda al 30%)</option><option value="10">Bajar 90% (queda al 10%)</option></select></label></div>
+              <details class="is-disclosure is-dj-adv">
+                <summary><span>Opciones avanzadas</span><small>Datos curiosos, volumen</small></summary>
+                <div class="is-disclosure-body">
+                  <div class="dj-checks-box">
+                    <label class="dj-switch-row"><span>Buscar datos curiosos verificados con fuente</span><input id="dj-facts" type="checkbox"><span class="switch-track is-sm" aria-hidden="true"></span></label>
+                    <label class="dj-switch-row"><span>Comentar aunque no se pueda bajar la música</span><input id="dj-without-duck" type="checkbox"><span class="switch-track is-sm" aria-hidden="true"></span></label>
+                  </div>
+                  <p class="dj-privacy">Envía título y artista a tu IA. Respeta No molestar y tus conversaciones.</p>
+                </div>
+              </details>
+              <div class="dj-actions"><button id="dj-save" class="button primary" type="submit">Guardar opciones</button><button id="dj-test" class="button secondary" type="button">Probar comentario</button></div>
+            </form>
+          </div>
+          <div id="dj-sub-lyrics" class="dj-sub-view dj-lyrics-host" hidden></div>
+        </section>
+        <section id="weather-panel" class="tab-panel weather-panel" aria-label="Clima" hidden>
+          <form id="weather-form" class="weather-search"><label class="sr-only" for="weather-city-input">Ciudad para consultar el clima</label><input id="weather-city-input" placeholder="Ciudad, estado o país…" maxlength="100" required><button id="weather-search-button" class="text-button">Consultar</button></form>
+          <p id="weather-status" class="muted" role="status">Escribe una ciudad para ver su clima.</p>
+          <div id="weather-card" class="weather-card" hidden><div class="weather-current"><div><p id="weather-city" class="weather-city"></p><p id="weather-condition" class="weather-condition"></p><p id="weather-range" class="weather-range"></p></div><span id="weather-icon" class="weather-icon" aria-hidden="true"></span><strong id="weather-temperature" class="weather-temperature"></strong></div><div class="weather-details"><span id="weather-wind"></span><span id="weather-humidity"></span></div><div id="weather-hours" class="weather-hours" aria-label="Pronóstico por horas"></div></div>
+          <div id="weather-sun" class="weather-sun" hidden><div class="sun-heading"><h2>El ritmo del día</h2><span id="weather-daylight"></span></div><div class="sun-arc" aria-hidden="true"><svg viewBox="0 0 500 88"><path d="M25 79A230 100 0 0 1 475 79" fill="none" stroke="#e8f5ff30" stroke-width="2"/><path d="M25 79A230 100 0 0 1 475 79" fill="none" stroke="#e6c98c" stroke-width="2" stroke-dasharray="4 7"/></svg><span class="sun-symbol">☀</span></div><div class="sun-times"><span>Amanecer <strong id="weather-sunrise"></strong></span><span>Atardecer <strong id="weather-sunset"></strong></span></div><div class="sun-extra"><span>UV máximo <strong id="weather-uv"></strong></span><span>Presión <strong id="weather-pressure"></strong></span></div></div>
+          <div id="weather-bento" class="wx-bento" aria-label="Detalles del clima" hidden></div>
+          <p id="weather-attribution" class="weather-attribution" hidden></p>
+        </section>
+        <section id="system-panel" class="tab-panel system-panel" aria-label="Rendimiento del equipo" hidden></section>
+        <section id="appearance-panel" class="tab-panel appearance-panel" aria-label="Diseño de la isla" hidden><div class="section-heading"><h2>Tu espacio, con Taki</h2></div><form id="appearance-form" class="ap-form"><div class="is-card"><label class="field-label" for="appearance-view">Presentación</label><select id="appearance-view"><option value="esencial">Esencial · la isla compacta original</option><option value="panorama">Panorama · Taki, hora y fecha</option><option value="notch">Notch · barra superior desplegable (música y agenda)</option></select><label class="field-label appearance-label" for="appearance-palette">Ambiente de Panorama</label><select id="appearance-palette"><option value="noche">Grafito · verde mineral</option><option value="aurora">Bosque · verde profundo</option><option value="amanecer">Tinta · azul pizarra</option><option value="ocaso">Arcilla · marrón cálido</option></select></div><div class="is-card ap-switches"><label class="dj-switch-row"><span>Reloj de 24 horas</span><input id="appearance-24h" type="checkbox"><span class="switch-track is-sm" aria-hidden="true"></span></label><label class="dj-switch-row"><span>Alternar reloj y canción al escuchar música</span><input id="appearance-music" type="checkbox" checked><span class="switch-track is-sm" aria-hidden="true"></span></label></div><p class="dj-privacy">La canción se obtiene de los datos locales del reproductor. Los comentarios de IA se activan por separado en DJ.</p><button id="appearance-save" class="button primary" type="submit">Guardar diseño</button></form></section>
+        <section id="tools-panel" class="tab-panel tools-panel" aria-label="Herramientas" hidden></section>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <footer class="composer-area"><form id="chat-form" class="composer"><label class="sr-only" for="chat-input">Mensaje para Taki</label><input id="chat-input" type="text" placeholder="Dile algo a Taki…" autocomplete="off" maxlength="12000"><button id="send-button" class="send-button" aria-label="Enviar mensaje" title="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 6-6 6 6M12 6v13"/></svg></button></form><div class="footer-line"><span id="footer-status">Tu asistente personal</span><button id="stop-button" class="stop-button"><span aria-hidden="true"></span>Detener</button></div></footer>
+      </div>
+    </section>
+  </main>
+  <aside id="demo-controls" class="demo-controls" aria-label="Estados de demostración" hidden><p>Explora la isla <span>Demostración local</span></p><div id="demo-states"></div></aside>
+</body>
+</html>

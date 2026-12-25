@@ -1,0 +1,115 @@
+/* Motor visual unificado de la Estrella Cromo + Órbita Elástica (6 estilos + Claro/Oscuro) */
+.taki-star-host {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  --taki-aura: var(--it-accent, var(--ax-accent, var(--accent, #a855f7)));
+  --taki-aura2: var(--it-accent-2, var(--ax-accent-2, #c084fc));
+  --taki-aura-deep: var(--it-accent-deep, var(--ax-accent-deep, #6d28d9));
+  --taki-aura-core: #faf5ff;
+}
+
+/* Studio (diseño estrella original: Cromo Líquido + Órbita Plasma violeta/acento) */
+[data-style="studio"] .taki-star-host,
+.taki-star-host[data-taki-style="studio"] {
+  --taki-aura: var(--it-accent, var(--accent, #a855f7));
+  --taki-aura2: var(--it-accent-2, var(--ax-accent-2, #d8b4fe));
+  --taki-aura-core: #faf5ff;
+}
+
+.taki-star-host .taki-l-glow,
+.taki-star-host .taki-l-bg,
+.taki-star-host .taki-l-fx,
+.taki-star-host .taki-l-back,
+.taki-star-host .taki-l-star,
+.taki-star-host .taki-l-front {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.taki-star-host .taki-l-glow  { z-index: 0; display: flex; align-items: center; justify-content: center; }
+.taki-star-host .taki-l-bg    { z-index: 0; }
+.taki-star-host .taki-l-fx    { z-index: 0; }
+.taki-star-host .taki-l-back  { z-index: 1; }
+.taki-star-host .taki-l-star  { z-index: 2; }
+.taki-star-host .taki-l-front { z-index: 3; }
+
+.taki-star-host svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.taki-star-host .taki-spin-rig {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+
+.taki-star-host .taki-ambient {
+  width: 78%;
+  height: 78%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--taki-aura) 56%, transparent) 0%,
+    color-mix(in srgb, var(--taki-aura) 18%, transparent) 48%,
+    transparent 72%
+  );
+  filter: blur(16px);
+  opacity: 0.52;
+}
+
+.taki-star-host.is-mini .taki-ambient {
+  filter: blur(4px);
+  opacity: 0.42;
+}
+
+/* En Tonal y Boceto el aura neón detrás se apaga para respetar su lenguaje plano/editorial */
+.taki-star-host[data-taki-style="material3"] .taki-ambient,
+.taki-star-host[data-taki-style="doodles"] .taki-ambient {
+  opacity: 0 !important;
+}
+
+/* Contenedor principal en Escritorio 3D (siempre centrado exacto dentro de .stage) */
+.taki-stage {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(350px, 78%, 60vh);
+  height: min(350px, 78%, 60vh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* En Escritorio 3D ocultamos los escenarios legacy (> | <) para que la Estrella unificada gobierne los 6 estilos */
+.stage > canvas,
+.stage .doodle-stage,
+.stage .astryx-stage,
+.stage .apple-stage,
+.stage .m3-stage {
+  display: none !important;
+}
+
+/* En La Isla y el Notch aseguramos que el host llene bien su ranura sin recortes */
+.avatar .taki-star-host,
+.compact-avatar .taki-star-host,
+.notch-avatar .taki-star-host {
+  width: 100%;
+  height: 100%;
+}
+
+.notch-avatar {
+  overflow: visible !important;
+}

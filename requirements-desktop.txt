@@ -1,0 +1,3 @@
+# Optional native window; PySide6 includes QtWebEngine and QtWebChannel.
+# Install requirements.txt separately for the live assistant.
+PySide6>=6.8,<7

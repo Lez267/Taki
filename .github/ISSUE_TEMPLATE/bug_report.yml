@@ -1,0 +1,58 @@
+name: Reportar un error
+description: Informa un problema o comportamiento inesperado en Taki.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar a mejorar **Taki**. Completa los datos para poder reproducir el problema rápido.
+        **Importante:** nunca pegues tus claves API, tokens ni el contenido de `.env`.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema operativo
+      options:
+        - Linux (Wayland)
+        - Linux (X11)
+        - Windows 11
+        - Windows 10
+    validations:
+      required: true
+  - type: dropdown
+    id: view
+    attributes:
+      label: Vista afectada
+      options:
+        - Isla flotante / Panorama
+        - Notch compacto
+        - Escritorio 3D
+        - Voz / Micrófono / Wake-word
+        - Letras sincronizadas / DJ
+        - Instalador / Compilación
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: ¿Qué pasó?
+      placeholder: Describe claramente qué ocurrió y qué esperabas que pasara.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abre Taki en vista...
+        2. Haz clic en...
+        3. Observa el error...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs o capturas (sin secretos)
+      description: Pega aquí cualquier mensaje de error de consola (revisa que no incluya claves API).
+      render: shell

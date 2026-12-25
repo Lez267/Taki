@@ -1,0 +1,11 @@
+TU ASISTENTE, A TU RITMO
+
+Taki instala la aplicación y sus dependencias para tu usuario, sin pedir permisos de administrador. No incluye tus claves, historial ni modelos de voz personales.
+
+Al activar el reconocimiento de voz por primera vez, Whisper descarga el modelo elegido. Necesitarás conexión y espacio libre. Las siguientes sesiones reutilizan la caché local. No se descarga durante una prueba de instalación.
+
+Microsoft Edge requiere conexión para hablar. ElevenLabs es opcional y necesita tu propia clave y créditos. No incluye credenciales ni una suscripción.
+
+Desde la bandeja puedes mostrar el escritorio o la isla. Ocultar una vista conserva el modo de escucha elegido; Salir cierra también el motor.
+
+Los ajustes se guardan por separado de la aplicación, en tu perfil de Windows. Actualizar o desinstalar la aplicación no elimina tus datos personales.

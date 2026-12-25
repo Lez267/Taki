@@ -1,0 +1,241 @@
+/* Transición original de texto de navegación e indicador deslizante coordinado */
+.otx-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.otx-stage {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  line-height: inherit;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+  white-space: pre;
+}
+
+.otx-baseline {
+  display: inline;
+  line-height: inherit;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.otx-glyph {
+  position: absolute;
+  display: inline-block;
+  line-height: inherit;
+  white-space: pre;
+  pointer-events: none;
+  transform-origin: center center;
+}
+
+.otx-whole-layer {
+  position: absolute;
+  top: 0;
+  display: inline-block;
+  line-height: inherit;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.otx-measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  line-height: inherit;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: pre;
+  display: inline-block;
+}
+
+.otx-m-glyph {
+  display: inline;
+  white-space: pre;
+}
+
+/* Indicador deslizante coordinado para pestañas (Isla, Notch y Escritorio) */
+.has-otx-indicator {
+  position: relative;
+}
+
+.otx-tab-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--it-accent, var(--accent, #1d74f5)) 18%, var(--it-surface-2, var(--surface-2, rgba(255, 255, 255, 0.1))));
+  border: 1px solid color-mix(in srgb, var(--it-accent, var(--accent, #1d74f5)) 32%, transparent);
+  transition:
+    transform 235ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 235ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.otx-tab-indicator.underline {
+  border: 0;
+  border-radius: 2px;
+  background: var(--it-accent, var(--accent, #1d74f5));
+}
+
+.otx-tab-indicator.is-instant {
+  transition: none !important;
+}
+
+.has-otx-indicator > button,
+.has-otx-indicator > .tab,
+.has-otx-indicator > .notch-pill,
+.has-otx-indicator > .dp-tab {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cuando el indicador deslizante está activo en una barra, evitar doble fondo/borde estático */
+.island[data-style] .tabs.has-otx-indicator .tab.active::after {
+  opacity: 0;
+}
+
+.island[data-style] .notch-shelf-nav.has-otx-indicator .notch-pill.active {
+  background: transparent;
+  border-color: transparent;
+}
+
+.island[data-style="doodles"] .otx-tab-indicator.pill {
+  border-style: dashed;
+}
+
+.island[data-style="liquid"] .otx-tab-indicator.pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.island[data-style="liquid"][data-theme="light"] .otx-tab-indicator.pill {
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Encabezado limpio de sección activa (Isla ampliada y Notch, sin tarjetas ni marcos extra) */
+.ws-section-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px 2px;
+  min-height: 24px;
+}
+
+.ws-section-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 640;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
+  color: var(--it-ink, #edf1e7);
+  min-height: 17px;
+  white-space: nowrap;
+}
+
+.ws-section-sub {
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: var(--it-ink-3, var(--muted, #9aa396));
+  white-space: nowrap;
+  text-align: right;
+  overflow: visible;
+}
+
+.notch-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 1px;
+  min-height: 17px;
+  flex: none;
+}
+
+.notch-section-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--it-ink, #f4f4f6);
+  min-height: 15px;
+  white-space: nowrap;
+}
+
+.notch-section-hint {
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--it-ink-3, #9aa396);
+  white-space: nowrap;
+  text-align: right;
+  overflow: visible;
+}
+
+/* En el Notch el título dinámico ya vive en .notch-section-bar: evitar doble encabezado */
+.notch-view-tools .nt-heading h2 {
+  display: none;
+}
+
+/* En Escritorio 3D: indicador de pestañas en Espacio personal */
+.dp-tabs.has-otx-indicator .dp-tab[aria-selected="true"] {
+  background: transparent;
+  color: var(--ink);
+}
+
+.dp-tabs.has-otx-indicator .otx-tab-indicator {
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent, #1d74f5) 18%, var(--surface-2, rgba(255, 255, 255, 0.08)));
+  border-color: color-mix(in srgb, var(--accent, #1d74f5) 36%, transparent);
+}
+
+[data-style="liquid"] .dp-tabs.has-otx-indicator .otx-tab-indicator {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.sp-textfx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  margin-top: 6px;
+  border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  font-size: 12px;
+  color: var(--ink-soft, var(--ink));
+}
+
+.sp-textfx-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.sp-textfx-row input[type="checkbox"] {
+  accent-color: var(--accent, #1d74f5);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otx-tab-indicator {
+    transition: none !important;
+  }
+}

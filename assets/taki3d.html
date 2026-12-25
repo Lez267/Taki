@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAKI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Caveat:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/taki3d.css" />
+<link rel="stylesheet" href="/assets/taki-star.css" />
+<link rel="stylesheet" href="/assets/text-transition.css" />
+<script src="/assets/liquid-glass.js" defer></script>
+<script src="/assets/taki-star.js" defer></script>
+<script src="/assets/text-transition.js" defer></script>
+<script src="/assets/escritorio-preferencias.js" defer></script>
+<script src="/assets/perfil-preferencias.js" defer></script>
+<script src="/assets/voz-preferencias.js" defer></script>
+</head>
+<body data-estado="esperando">
+  <!-- Filtro SVG sutil para el estilo Boceto (trazo manual en iconos) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="doodle-icon-filter" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="turbulence" baseFrequency="0.045" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.35" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="frame">
+    <!-- BARRA SUPERIOR ESTRUCTURAL -->
+    <header class="topbar" id="topbar">
+      <div class="tb-left">
+        <div class="brand-cell">
+          <span class="led-sq" aria-hidden="true"></span>
+          <span class="wordmark">Taki</span>
+        </div>
+        <div class="status-cell" role="status" aria-live="polite">
+          <strong id="estado-txt">Listo</strong>
+        </div>
+        <div class="clock-cell" id="clock">00:00</div>
+      </div>
+
+      <nav class="tb-keys" aria-label="Controles de Taki">
+        <button id="btn-voice" class="tb-key" onclick="togglePanelVoz()" aria-haspopup="dialog" aria-expanded="false" title="Voz">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Voz</span>
+        </button>
+        <button id="btn-cam" class="tb-key" onclick="toggleCamara()" title="Cámara web">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span id="btn-cam-lbl">Cámara</span>
+        </button>
+        <button id="btn-screen" class="tb-key" onclick="togglePantalla()" title="Compartir pantalla">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span id="btn-screen-lbl">Pantalla</span>
+        </button>
+        <button id="btn-island-handoff" class="tb-key" onclick="pasarMandoAIsla()" title="Pasar el mando a la isla (oculta escritorio)" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="9" cy="12" r="2"/></svg>
+          <span>Isla</span>
+        </button>
+        <button id="btn-settings" class="tb-key icon-key" onclick="togglePanelAjustes()" aria-haspopup="dialog" aria-expanded="false" aria-label="Ajustes de funciones" title="Ajustes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="btn-theme" class="tb-key icon-key" onclick="toggleTema()" aria-label="Cambiar tema claro/oscuro" title="Tema claro / oscuro">
+          <svg id="icon-theme" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ESPACIO DE TRABAJO -->
+    <main class="workspace">
+      <section class="stage" id="stage-pane" aria-label="Emblema 3D Taki">
+        <div class="stage-halo" id="stage-halo" aria-hidden="true"></div>
+        <!-- Emblema Estrella Cromo + Órbita Elástica unificado (se adapta a los 6 estilos) -->
+        <div class="taki-stage" id="taki-stage" aria-hidden="true" title="Toca para girar 360°"></div>
+
+        <div class="vu-strip">
+          <div class="vu-bars" id="vu-bars" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <aside class="console" aria-label="Consola de conversación">
+        <div id="rem-banner" class="rem-banner" role="alert">
+          <div class="rem-banner-txt">
+            <div class="rem-banner-lbl">Recordatorio pendiente</div>
+            <div id="rem-banner-msg" class="rem-banner-msg"></div>
+          </div>
+          <button type="button" class="rem-confirm-btn" onclick="confirmarPendientesUI()">✓ Confirmar</button>
+        </div>
+
+        <div id="screen-dock" class="media-dock">
+          <video id="screen-video" autoplay muted playsinline></video>
+          <div class="dock-info">
+            <div class="dock-tag">PANTALLA · EN VIVO</div>
+            <div class="dock-sub">Lista para analizar</div>
+          </div>
+          <button class="dock-btn" onclick="analizarPantalla()">Analizar</button>
+        </div>
+
+        <div id="cam-dock" class="media-dock">
+          <video id="cam-video" class="mirror" autoplay muted playsinline></video>
+          <div class="dock-info">
+            <div class="dock-tag">CÁMARA · EN VIVO</div>
+            <div class="dock-sub">Muéstrame lo que ves</div>
+          </div>
+          <button class="dock-btn" onclick="analizarCamara()">¿Qué ves?</button>
+        </div>
+
+        <div class="feed-wrap">
+          <div class="feed" id="feed" role="log" aria-live="polite"></div>
+        </div>
+
+        <div class="key-strip">
+          <button class="hw-key" onclick="analizarPantalla()">Pantalla</button>
+          <button class="hw-key" onclick="analizarCamara()">Cámara</button>
+          <button class="hw-key" onclick="abrirPanelDatos('agenda')">Agenda</button>
+          <button class="hw-key hide-sm" onclick="abrirPanelDatos('notas')">Notas</button>
+          <button class="hw-key stop" onclick="callar()">Parar</button>
+        </div>
+
+        <form id="form" class="prompt-bar">
+          <span class="prompt-glyph" aria-hidden="true">&gt;</span>
+          <input id="inp" type="text" placeholder="Escribe o di Taki..." autocomplete="off" aria-label="Mensaje para Taki" />
+          <button class="send-key" type="submit">Enviar</button>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MÓDULO DE VOZ -->
+  <div id="voice-panel" class="voice-panel" role="dialog" aria-label="Configuración de voz">
+    <div class="vp-head">
+      <span>Síntesis de voz</span>
+      <button class="vp-close" onclick="togglePanelVoz(false)" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="vp-body">
+      <label>
+        <span>Voz en español (45)</span>
+        <select id="sel-voice">
+          <optgroup label="Masculinas — Mejores primero">
+            <option value="es-MX-JorgeNeural">★ 1. Jorge · México</option>
+            <option value="es-ES-AlvaroNeural">★ 2. Álvaro · España</option>
+            <option value="es-CO-GonzaloNeural">★ 3. Gonzalo · Colombia</option>
+            <option value="es-AR-TomasNeural">★ 4. Tomás · Argentina</option>
+            <option value="es-US-AlonsoNeural">★ 5. Alonso · Latino neutro</option>
+            <option value="es-CL-LorenzoNeural">★ 6. Lorenzo · Chile</option>
+            <option value="es-PR-VictorNeural">7. Víctor · Puerto Rico</option>
+            <option value="es-PE-AlexNeural">8. Alex · Perú</option>
+            <option value="es-VE-SebastianNeural">9. Sebastián · Venezuela</option>
+            <option value="es-CR-JuanNeural">10. Juan · Costa Rica</option>
+            <option value="es-UY-MateoNeural">11. Mateo · Uruguay</option>
+            <option value="es-EC-LuisNeural">12. Luis · Ecuador</option>
+            <option value="es-GT-AndresNeural">13. Andrés · Guatemala</option>
+            <option value="es-PA-RobertoNeural">14. Roberto · Panamá</option>
+            <option value="es-DO-EmilioNeural">15. Emilio · Rep. Dominicana</option>
+            <option value="es-CU-ManuelNeural">16. Manuel · Cuba</option>
+            <option value="es-BO-MarceloNeural">17. Marcelo · Bolivia</option>
+            <option value="es-HN-CarlosNeural">18. Carlos · Honduras</option>
+            <option value="es-SV-RodrigoNeural">19. Rodrigo · El Salvador</option>
+            <option value="es-PY-MarioNeural">20. Mario · Paraguay</option>
+            <option value="es-NI-FedericoNeural">21. Federico · Nicaragua</option>
+            <option value="es-GQ-JavierNeural">22. Javier · Guinea Ecuatorial</option>
+          </optgroup>
+          <optgroup label="Femeninas — Mejores primero">
+            <option value="es-MX-DaliaNeural">★ 1. Dalia · México</option>
+            <option value="es-CO-SalomeNeural">★ 2. Salomé · Colombia</option>
+            <option value="es-ES-ElviraNeural">★ 3. Elvira · España</option>
+            <option value="es-US-PalomaNeural">★ 4. Paloma · Latino neutro</option>
+            <option value="es-AR-ElenaNeural">★ 5. Elena · Argentina</option>
+            <option value="es-ES-XimenaNeural">★ 6. Ximena · España</option>
+            <option value="es-CL-CatalinaNeural">7. Catalina · Chile</option>
+            <option value="es-PR-KarinaNeural">8. Karina · Puerto Rico</option>
+            <option value="es-PE-CamilaNeural">9. Camila · Perú</option>
+            <option value="es-VE-PaolaNeural">10. Paola · Venezuela</option>
+            <option value="es-CR-MariaNeural">11. María · Costa Rica</option>
+            <option value="es-UY-ValentinaNeural">12. Valentina · Uruguay</option>
+            <option value="es-EC-AndreaNeural">13. Andrea · Ecuador</option>
+            <option value="es-GT-MartaNeural">14. Marta · Guatemala</option>
+            <option value="es-PA-MargaritaNeural">15. Margarita · Panamá</option>
+            <option value="es-DO-RamonaNeural">16. Ramona · Rep. Dominicana</option>
+            <option value="es-CU-BelkysNeural">17. Belkys · Cuba</option>
+            <option value="es-BO-SofiaNeural">18. Sofía · Bolivia</option>
+            <option value="es-HN-KarlaNeural">19. Karla · Honduras</option>
+            <option value="es-SV-LorenaNeural">20. Lorena · El Salvador</option>
+            <option value="es-PY-TaniaNeural">21. Tania · Paraguay</option>
+            <option value="es-NI-YolandaNeural">22. Yolanda · Nicaragua</option>
+            <option value="es-GQ-TeresaNeural">23. Teresa · Guinea Ecuatorial</option>
+          </optgroup>
+        </select>
+      </label>
+      <label>
+        <span class="row"><span>Velocidad</span><strong id="lbl-rate">+5%</strong></span>
+        <input id="rng-rate" type="range" min="-20" max="30" step="5" value="5" />
+      </label>
+      <label>
+        <span class="row"><span>Tono</span><strong id="lbl-pitch">-3Hz</strong></span>
+        <input id="rng-pitch" type="range" min="-15" max="15" step="1" value="-3" />
+      </label>
+      <button class="vp-apply" onclick="aplicarVoz(true)">Probar y guardar</button>
+    </div>
+  </div>
+
+  <!-- PANEL DE AJUSTES (APARIENCIA + ACTIVAR / DESACTIVAR HERRAMIENTAS EN VIVO) -->
+  <div id="settings-panel" class="settings-panel" role="dialog" aria-label="Ajustes de funciones">
+    <div class="vp-head">
+      <span>Ajustes</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="sp-saved" class="sp-saved">Guardado</span>
+        <button class="vp-close" onclick="togglePanelAjustes(false)" aria-label="Cerrar">&times;</button>
+      </div>
+    </div>
+    <div class="sp-appearance">
+      <div class="sp-sec-title" style="border-bottom:none;padding-top:2px;">Diseño visual</div>
+      <div class="sp-style-seg" role="group" aria-label="Estilo de diseño">
+        <button id="seg-studio" type="button" aria-pressed="true" onclick="aplicarEstilo('studio', true)">Hoshi</button>
+        <button id="seg-apple" type="button" aria-pressed="false" onclick="aplicarEstilo('apple', true)">Sora</button>
+        <button id="seg-material3" type="button" aria-pressed="false" onclick="aplicarEstilo('material3', true)">Iro</button>
+        <button id="seg-doodles" type="button" aria-pressed="false" onclick="aplicarEstilo('doodles', true)">Washi</button>
+        <button id="seg-astryx" type="button" aria-pressed="false" onclick="aplicarEstilo('astryx', true)">Suisei</button>
+        <button id="seg-liquid" type="button" aria-pressed="false" onclick="aplicarEstilo('liquid', true)">Kagami</button>
+      </div>
+      <div class="m3-controls">
+        <div class="m3-palette-wrap" role="group" aria-label="Color de acento">
+          <span class="m3-palette-lbl">Color</span>
+          <div class="m3-swatches">
+            <button type="button" class="m3-swatch" data-hex="#2e8b57" style="background:#2e8b57" aria-label="Esmeralda" title="Esmeralda" onclick="aplicarColorM3('#2e8b57', true)"></button>
+            <button type="button" class="m3-swatch" data-hex="#1d74f5" style="background:#1d74f5" aria-label="Azul" title="Azul" onclick="aplicarColorM3('#1d74f5', true)"></button>
+            <button type="button" class="m3-swatch" data-hex="#7c4dff" style="background:#7c4dff" aria-label="Violeta" title="Violeta" onclick="aplicarColorM3('#7c4dff', true)"></button>
+            <button type="button" class="m3-swatch" data-hex="#e85d35" style="background:#e85d35" aria-label="Coral" title="Coral" onclick="aplicarColorM3('#e85d35', true)"></button>
+            <button type="button" class="m3-swatch" data-hex="#e5a000" style="background:#e5a000" aria-label="Ámbar" title="Ámbar" onclick="aplicarColorM3('#e5a000', true)"></button>
+            <button type="button" class="m3-swatch" data-hex="#e11d74" style="background:#e11d74" aria-label="Rosa" title="Rosa" onclick="aplicarColorM3('#e11d74', true)"></button>
+            <label class="m3-picker-wrap" title="Elegir cualquier color">
+              <span id="m3-picker-dot" class="m3-picker-dot" style="background:#2e8b57"></span>
+              <input id="m3-picker" type="color" value="#2e8b57" aria-label="Color personalizado" />
+            </label>
+          </div>
+        </div>
+        <label class="m3-vib-row">
+          <span class="m3-vib-head"><span>Intensidad del color</span><strong id="m3-vib-lbl">75%</strong></span>
+          <input id="m3-vib" type="range" min="0" max="100" step="5" value="75" />
+        </label>
+        <div class="sp-textfx-row">
+          <label for="chk-text-transition">
+            <input id="chk-text-transition" type="checkbox" checked />
+            <span>Transiciones de texto</span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div id="sp-scroll" class="sp-scroll"></div>
+    <div class="sp-backup">
+      <div class="sp-sec-title" style="border-bottom:none;padding:0;">Datos y respaldo</div>
+      <div class="sp-backup-row">
+        <button type="button" class="sp-act-btn danger" onclick="nuevaCharla()">Nueva charla</button>
+        <button type="button" class="sp-act-btn" onclick="exportarDatos()">Exportar</button>
+        <button type="button" class="sp-act-btn" onclick="document.getElementById('inp-import').click()">Importar</button>
+      </div>
+      <input id="inp-import" type="file" accept=".json,application/json" style="display:none;" onchange="importarDatos(this)" />
+    </div>
+  </div>
+
+  <!-- PANEL VISUAL: AGENDA · NOTAS · MEMORIA -->
+  <div id="data-panel" class="data-panel" role="dialog" aria-label="Agenda, Notas y Memoria">
+    <div class="vp-head">
+      <span id="dp-title">Agenda</span>
+      <button class="vp-close" onclick="togglePanelDatos(false)" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="dp-tabs" role="tablist">
+      <button class="dp-tab" id="tab-agenda" role="tab" aria-selected="true" onclick="cambiarTabDatos('agenda')">Agenda</button>
+      <button class="dp-tab" id="tab-notas" role="tab" aria-selected="false" onclick="cambiarTabDatos('notas')">Notas</button>
+      <button class="dp-tab" id="tab-memoria" role="tab" aria-selected="false" onclick="cambiarTabDatos('memoria')">Memoria</button>
+    </div>
+    <div id="dp-list" class="dp-list"></div>
+    <div id="dp-cal-bar" class="dp-cal-bar" style="display:none;">
+      <span id="dp-cal-status">Google Calendar</span>
+      <button type="button" class="dp-cal-btn" onclick="verGoogleCalendar()">Ver citas</button>
+    </div>
+    <form id="dp-form" class="dp-form">
+      <div class="dp-form-row" id="dp-row-extra" style="display:none;">
+        <input id="dp-in-extra" type="text" placeholder="Título..." autocomplete="off" />
+      </div>
+      <div class="dp-form-row">
+        <input id="dp-in-main" type="text" placeholder="Nuevo recordatorio..." autocomplete="off" />
+        <input id="dp-in-time" type="text" placeholder="18:30 o 15m" style="max-width:105px;" autocomplete="off" />
+        <button type="submit">Añadir</button>
+      </div>
+    </form>
+  </div>
+
+<script src="/assets/gsap.min.js"></script>
+<script type="module" src="/assets/taki3d.js"></script>
+</body>
+</html>

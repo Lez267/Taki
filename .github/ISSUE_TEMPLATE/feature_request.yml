@@ -1,0 +1,30 @@
+name: Sugerir una mejora
+description: Propón una nueva función, mejora visual o integración para Taki.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué te gustaría lograr o mejorar?
+      placeholder: Cuéntanos la idea o el problema que resolvería.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: ¿Cómo imaginas que funcione?
+      placeholder: Describe el flujo, diseño o comportamiento ideal.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área principal
+      options:
+        - Diseño / Temas visuales
+        - Isla / Notch / Panorama
+        - Escritorio 3D
+        - Voz / IA / Herramientas
+        - Música / Letras / DJ
+        - Documentación / Empaquetado

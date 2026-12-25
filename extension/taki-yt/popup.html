@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Taki · YouTube</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="card">
+    <header class="head">
+      <img src="icon.svg" alt="" width="28" height="28">
+      <div>
+        <h1>Taki · Puente YouTube</h1>
+        <p id="sub">Controles multimedia y progreso sincronizado</p>
+      </div>
+    </header>
+    <label class="toggle">
+      <span>Auto-saltar anuncios</span>
+      <input id="enabled" type="checkbox" checked>
+      <span class="track" aria-hidden="true"></span>
+    </label>
+    <div class="meta">
+      <span>Anuncios saltados</span>
+      <strong id="skipped">0</strong>
+    </div>
+    <button id="skip-now" type="button">Saltar ahora</button>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

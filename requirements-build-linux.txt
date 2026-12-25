@@ -1,0 +1,6 @@
+# Linux x64 / Python 3.12, in a clean virtual environment.
+-r requirements.txt
+-r requirements-desktop.txt
+keyring>=25,<26
+PyInstaller==6.22.3
+pyinstaller-hooks-contrib>=2026.0,<2027

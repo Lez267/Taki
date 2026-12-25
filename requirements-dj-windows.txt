@@ -1,0 +1,7 @@
+# Optional media metadata / per-app volume for Windows 10 1809+ and Windows 11.
+# Install requirements.txt and requirements-desktop.txt for the complete assistant.
+winrt-Windows.Media.Control>=4!0,<5!0; sys_platform == "win32"
+winrt-Windows.Foundation>=4!0,<5!0; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=4!0,<5!0; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=4!0,<5!0; sys_platform == "win32"
+pycaw; sys_platform == "win32"

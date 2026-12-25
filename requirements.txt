@@ -1,0 +1,22 @@
+edge-tts
+google-genai
+python-dotenv
+sounddevice
+numpy
+rich
+psutil
+faster-whisper
+ddgs
+pillow
+mss
+pypdf
+discord.py>=2.4
+google-api-python-client
+google-auth-oauthlib
+google-auth-httplib2
+
+# Almacén de credenciales para voces y configuración de IA
+keyring>=25,<26
+
+# Lectura segura del formato abierto Lyricsfile (sincronización por palabra)
+PyYAML>=6,<7

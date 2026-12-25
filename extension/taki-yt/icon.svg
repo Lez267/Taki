@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#17161e"/>
+      <stop offset="100%" stop-color="#0a0a0d"/>
+    </linearGradient>
+    <linearGradient id="ch" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="28%" stop-color="#d4d8e2"/>
+      <stop offset="54%" stop-color="#6b7280"/>
+      <stop offset="78%" stop-color="#e5e7eb"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="core" cx="42%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#cbd2df"/>
+      <stop offset="100%" stop-color="#5c6375"/>
+    </radialGradient>
+    <linearGradient id="orb" x1="0" y1="-32" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.80"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+    <mask id="mb" maskUnits="userSpaceOnUse" x="-120" y="-100" width="240" height="200">
+      <rect x="-120" y="-100" width="240" height="200" fill="black"/>
+      <rect x="-120" y="-100" width="240" height="100" fill="white" shape-rendering="crispEdges"/>
+    </mask>
+    <mask id="mf" maskUnits="userSpaceOnUse" x="-120" y="-100" width="240" height="200">
+      <rect x="-120" y="-100" width="240" height="200" fill="black"/>
+      <rect x="-120" y="0" width="240" height="100" fill="white" shape-rendering="crispEdges"/>
+    </mask>
+  </defs>
+  <rect x="6" y="6" width="188" height="188" rx="44" fill="url(#bg)" stroke="#a855f7" stroke-opacity="0.45" stroke-width="4"/>
+  <g transform="translate(100 98) scale(0.82) translate(-100 -100)">
+    <g transform="translate(100 96) rotate(-35)" mask="url(#mb)">
+      <path d="M76,0 A76,27 0 1,1 -76,0 A76,27 0 1,1 76,0 Z" fill="none" stroke="url(#orb)" stroke-width="9"/>
+    </g>
+    <polygon points="100,20 115,72 178,56 127,104 140,152 96,125 40,178 70,113 33,88 81,78" fill="url(#ch)" stroke="#ffffff" stroke-width="1.5"/>
+    <polygon points="100,36 111,77 161,65 121,103 131,140 97,119 54,160 76,110 47,91 84,83" fill="#0a0a0d"/>
+    <polygon points="100,49 109,81 146,72 116,102 124,130 97,114 66,143 81,107 59,93 87,87" fill="url(#core)"/>
+    <g transform="translate(100 96) rotate(-35)" mask="url(#mf)">
+      <path d="M76,0 A76,27 0 1,1 -76,0 A76,27 0 1,1 76,0 Z" fill="none" stroke="url(#orb)" stroke-width="9"/>
+    </g>
+  </g>
+</svg>

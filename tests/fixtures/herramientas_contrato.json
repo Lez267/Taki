@@ -1,0 +1,178 @@
+{
+  "abrir_aplicacion": {
+    "firma": "(self, nombre: 'str') -> 'str'",
+    "doc": "Abre cualquier aplicación instalada común en Linux o Windows (Discord, Steam, VS Code, Chrome, Firefox, OBS, VLC, Telegram, Terminal, etc.).\n\nArgs:\n    nombre: Nombre de la aplicación a abrir (por ejemplo 'discord', 'steam', 'code', 'firefox', 'chrome', 'telegram', 'vlc', 'obsidian', 'terminal')."
+  },
+  "abrir_en_explorador": {
+    "firma": "(self, ruta_o_nombre: 'str', mostrar_carpeta: 'bool' = False) -> 'str'",
+    "doc": "Abre un archivo o muestra su carpeta en el explorador de archivos (Linux o Windows).\n\nArgs:\n    ruta_o_nombre: Ruta completa dentro del usuario o nombre corto de carpeta ('descargas', 'documentos', 'escritorio') o archivo a buscar.\n    mostrar_carpeta: Si True abre la carpeta contenedora y selecciona el archivo en el explorador."
+  },
+  "abrir_sitio_o_app": {
+    "firma": "(self, destino: 'str') -> 'str'",
+    "doc": "Abre una aplicación conocida o una URL en el navegador (Linux o Windows).\n\nArgs:\n    destino: Nombre ('youtube', 'spotify', 'google', 'gmail', 'whatsapp', 'archivos', 'calculadora', 'configuracion') o una URL que empiece con https://."
+  },
+  "accion_panel_datos": {
+    "firma": "(self, data: 'dict') -> 'dict'",
+    "doc": null
+  },
+  "borrar_nota": {
+    "firma": "(self, busqueda: 'str') -> 'str'",
+    "doc": "Elimina una nota local por título o palabra clave.\n\nArgs:\n    busqueda: Título o palabra clave de la nota a borrar."
+  },
+  "buscar_archivos": {
+    "firma": "(self, nombre: 'str', carpeta: 'str' = 'todas', maximo: 'int' = 8) -> 'str'",
+    "doc": "Busca archivos o carpetas en el equipo del usuario (Descargas, Documentos, Escritorio, etc.).\n\nArgs:\n    nombre: Parte del nombre del archivo o extensión (por ejemplo 'factura', '.pdf', 'alvaro').\n    carpeta: 'todas', 'descargas', 'documentos', 'escritorio', 'imagenes', 'musica' o 'videos'.\n    maximo: Número máximo de resultados a devolver (entre 1 y 15)."
+  },
+  "buscar_cancion": {
+    "firma": "(self, consulta: 'str') -> 'str'",
+    "doc": "Verifica en catálogos musicales reales (Deezer / iTunes) el nombre exacto de una canción, artista, álbum y duración.\n\nÚsala cuando quieras confirmar datos de una canción o artista, o cuando el dictado de voz llegue con errores fonéticos o solo un fragmento del título antes de reproducirla.\n\nArgs:\n    consulta: Nombre aproximado de la canción, artista o colaboración."
+  },
+  "buscar_en_internet": {
+    "firma": "(self, consulta: 'str') -> 'str'",
+    "doc": "Busca información actualizada en internet devolviendo títulos, resúmenes y URLs reales.\n\nArgs:\n    consulta: Texto de búsqueda en español o inglés."
+  },
+  "buscar_youtube": {
+    "firma": "(self, busqueda: 'str') -> 'str'",
+    "doc": "Busca en YouTube un nombre o título en texto normal, sin codificar URLs.\n\nArgs:\n    busqueda: Artista, canción o consulta con sus acentos originales."
+  },
+  "cancelar_temporizador": {
+    "firma": "(self, identificador: 'str') -> 'str'",
+    "doc": "Cancela un temporizador por su id o por una etiqueta única.\n\nArgs:\n    identificador: Id o etiqueta del temporizador que se desea cancelar."
+  },
+  "cancelar_temporizadores": {
+    "firma": "(self) -> 'None'",
+    "doc": null
+  },
+  "confirmar_recordatorio": {
+    "firma": "(self, busqueda: 'str' = '') -> 'str'",
+    "doc": "Confirma y marca como completado(s) el o los recordatorios vencidos que estén esperando confirmación.\nÚsalo cuando el usuario diga 'listo', 'ya lo hice', 'confirmado', 'ok', o 'confirma el recordatorio de...'.\n\nArgs:\n    busqueda: Palabra clave opcional si quiere confirmar uno específico; si se deja vacío confirma los pendientes vencidos."
+  },
+  "consultar_clima": {
+    "firma": "(self, ciudad: 'str' = '') -> 'str'",
+    "doc": "Consulta el clima actual y el pronóstico de hoy en tiempo real.\n\nArgs:\n    ciudad: Nombre de la ciudad (por ejemplo 'Ciudad de México' o 'Madrid'). Si se deja vacío, detecta automáticamente la ubicación aproximada del usuario."
+  },
+  "controlar_domotica": {
+    "firma": "(self, dominio: 'str', servicio: 'str', entidad_id: 'str') -> 'str'",
+    "doc": "Controla un dispositivo inteligente mediante Home Assistant (si está configurado en .env).\n\nArgs:\n    dominio: Por ejemplo 'light', 'switch', 'fan', 'climate', 'scene'.\n    servicio: Por ejemplo 'turn_on', 'turn_off', 'toggle'.\n    entidad_id: Identificador del dispositivo en Home Assistant, por ejemplo 'light.cuarto'."
+  },
+  "controlar_energia": {
+    "firma": "(self, accion: 'str', en_minutos: 'int' = 0) -> 'str'",
+    "doc": "Controla de forma segura el bloqueo, suspensión o apagado programado de la computadora (Linux o Windows).\n\nArgs:\n    accion: 'bloquear' (bloquea pantalla), 'suspender' (inmediato o en X minutos),\n            'apagar' (programado en X minutos, mínimo 1 min por seguridad) o 'cancelar_apagado'.\n    en_minutos: Minutos de espera antes de apagar o suspender (0 = inmediato para bloquear/suspender)."
+  },
+  "controlar_musica": {
+    "firma": "(self, accion: 'str') -> 'str'",
+    "doc": "Controla la reproducción multimedia (Spotify, navegador, reproductores) en Linux o Windows.\n\nArgs:\n    accion: 'pausar', 'reproducir', 'alternar', 'siguiente', 'anterior' o 'estado'."
+  },
+  "controlar_volumen": {
+    "firma": "(self, accion: 'str', porcentaje: 'int' = 0) -> 'str'",
+    "doc": "Controla el volumen del sistema (Linux o Windows).\n\nArgs:\n    accion: 'subir', 'bajar', 'poner', 'silenciar' o 'activar_sonido'.\n    porcentaje: Nivel de volumen (0 a 100) cuando accion='poner', o incremento/decremento (default 10)."
+  },
+  "crear_evento_calendario": {
+    "firma": "(self, titulo: 'str', fecha: 'str', hora_inicio: 'str', duracion_minutos: 'int' = 60, descripcion: 'str' = '') -> 'str'",
+    "doc": "Crea una cita real en Google Calendar que se sincroniza con tu celular y reloj.\n\nArgs:\n    titulo: Nombre del evento o cita (por ejemplo 'Dentista' o 'Junta de proyecto').\n    fecha: Fecha exacta en formato YYYY-MM-DD (usa info_sistema si necesitas saber la fecha de hoy).\n    hora_inicio: Hora de inicio en formato 24h HH:MM (por ejemplo '16:30').\n    duracion_minutos: Duración en minutos (por defecto 60).\n    descripcion: Notas opcionales para la cita."
+  },
+  "crear_recordatorio": {
+    "firma": "(self, mensaje: 'str', en_minutos: 'int' = 0, hora: 'str' = '', fecha: 'str' = '', avisar_celular: 'bool' = True) -> 'str'",
+    "doc": "Crea un recordatorio persistente (sobrevive reinicios) con aviso por voz y opcionalmente al celular.\n\nArgs:\n    mensaje: Qué recordar (por ejemplo 'sacar la ropa' o 'llamar al dentista').\n    en_minutos: Minutos a partir de ahora (por ejemplo 30). Úsalo si el usuario dijo 'en X minutos' o 'en X horas'.\n    hora: Hora exacta en formato 24h 'HH:MM' (por ejemplo '20:30' o '09:00'). Úsalo si dio una hora concreta.\n    fecha: Fecha opcional 'YYYY-MM-DD'. Si se omite y la hora ya pasó hoy, se programa para mañana.\n    avisar_celular: Si True, también envía mensaje al celular (WhatsApp/Telegram/ntfy si está configurado)."
+  },
+  "ejecutar_rutina": {
+    "firma": "(self, rutina: 'str') -> 'str'",
+    "doc": "Ejecuta una rutina o modo preconfigurado con varias acciones a la vez.\n\nArgs:\n    rutina: 'buenos_dias' (resumen completo: clima + recordatorios + notas + batería),\n            'estudio' (volumen 35% + música lo-fi + Pomodoro 25 min),\n            'juego' (pausa música + modo no molestar + estado CPU/RAM),\n            'bajo_consumo' (apaga el micrófono continuo para gastar ~0% CPU y quedar solo por Discord / Ctrl+Alt+Espacio),\n            o 'normal' (reactiva el micrófono continuo y los avisos normales)."
+  },
+  "eliminar_recordatorio": {
+    "firma": "(self, busqueda: 'str') -> 'str'",
+    "doc": "Elimina recordatorios pendientes que coincidan con una palabra clave (o 'todos').\n\nArgs:\n    busqueda: Palabra clave del recordatorio a borrar, o 'todos' para limpiar la lista."
+  },
+  "enviar_aviso_celular": {
+    "firma": "(self, mensaje: 'str') -> 'str'",
+    "doc": "Envía un mensaje directo al celular del usuario (WhatsApp, Telegram o ntfy según .env).\n\nArgs:\n    mensaje: Texto del aviso a enviar al teléfono."
+  },
+  "escribir_portapapeles": {
+    "firma": "(self, texto: 'str') -> 'str'",
+    "doc": "Copia un texto al portapapeles del sistema para que el usuario pueda pegarlo con Ctrl+V.\n\nArgs:\n    texto: Texto exacto a copiar al portapapeles."
+  },
+  "guardar_nota": {
+    "firma": "(self, titulo: 'str', contenido: 'str', agregar: 'bool' = False) -> 'str'",
+    "doc": "Crea o actualiza una nota rápida guardada en local.\n\nArgs:\n    titulo: Título corto de la nota (por ejemplo 'lista del súper' o 'ideas proyecto').\n    contenido: Texto de la nota.\n    agregar: Si True y la nota ya existe, añade el contenido al final en lugar de reemplazarlo."
+  },
+  "info_sistema": {
+    "firma": "(self) -> 'str'",
+    "doc": "Devuelve la fecha y hora actual, uso de CPU, temperatura, memoria RAM, disco, GPU y batería."
+  },
+  "investigar_internet": {
+    "firma": "(self, tema: 'str') -> 'str'",
+    "doc": "Realiza una investigación profunda y verificada en internet usando Google Search en vivo y/o lectura real de múltiples fuentes.\n\nÚsala para preguntas complejas, noticias recientes, comparativas, lanzamientos, datos técnicos, letras o cualquier tema donde necesites precisión y contexto actualizado.\n\nArgs:\n    tema: Pregunta o tema completo a investigar."
+  },
+  "leer_documento": {
+    "firma": "(self, archivo: 'str', max_paginas: 'int' = 8) -> 'str'",
+    "doc": "Lee el contenido de un documento local (.pdf, .docx, .txt, .md, código, .csv, .json) dentro de la carpeta del usuario para resumirlo o responder preguntas sobre él.\n\nArgs:\n    archivo: Nombre parcial (por ejemplo 'tarea.pdf' o 'apuntes') o ruta completa dentro de tu carpeta de usuario.\n    max_paginas: Máximo de páginas a leer si es un PDF (por defecto 8)."
+  },
+  "leer_enlace": {
+    "firma": "(self, url: 'str') -> 'str'",
+    "doc": "Lee el contenido real de cualquier enlace web o video de YouTube (título, canal/artista, duración, descripción, subtítulos o texto del artículo).\n\nÚsala siempre que el usuario comparta una URL o cuando quieras leer en detalle un enlace encontrado en búsqueda.\n\nArgs:\n    url: Enlace completo que empiece por http:// o https://."
+  },
+  "leer_notas": {
+    "firma": "(self, busqueda: 'str' = '') -> 'str'",
+    "doc": "Muestra las notas guardadas en local o busca por título o contenido.\n\nArgs:\n    busqueda: Palabra clave opcional para filtrar notas. Si se deja vacío lista todas."
+  },
+  "leer_portapapeles": {
+    "firma": "(self) -> 'str'",
+    "doc": "Lee el texto que el usuario acaba de copiar al portapapeles (Linux o Windows).\nÚsalo cuando diga 'traduce lo que copié', 'resume el portapapeles', 'revisa lo que copié', etc."
+  },
+  "lista_funciones": {
+    "firma": "(self) -> 'list[Callable]'",
+    "doc": null
+  },
+  "obtener_panel_datos": {
+    "firma": "(self) -> 'dict'",
+    "doc": null
+  },
+  "olvidar": {
+    "firma": "(self, busqueda: 'str') -> 'str'",
+    "doc": "Borra recuerdos guardados que coincidan con una palabra clave.\n\nArgs:\n    busqueda: Palabra o frase del recuerdo a eliminar."
+  },
+  "pausar_temporizador": {
+    "firma": "(self, identificador: 'str') -> 'str'",
+    "doc": "Pausa un temporizador por su id o por una etiqueta única.\n\nArgs:\n    identificador: Id o etiqueta del temporizador que se desea pausar."
+  },
+  "poner_temporizador": {
+    "firma": "(self, segundos: 'int', etiqueta: 'str' = 'Temporizador') -> 'str'",
+    "doc": "Programa un temporizador en segundo plano y avisa con voz al terminar.\n\nArgs:\n    segundos: Duración total en segundos (debe ser mayor a 0).\n    etiqueta: Nombre o motivo del temporizador (por ejemplo 'café' o 'descanso')."
+  },
+  "reanudar_temporizador": {
+    "firma": "(self, identificador: 'str') -> 'str'",
+    "doc": "Reanuda un temporizador pausado por su id o por una etiqueta única.\n\nArgs:\n    identificador: Id o etiqueta del temporizador que se desea reanudar."
+  },
+  "recordar": {
+    "firma": "(self, texto: 'str', categoria: 'str' = 'general') -> 'str'",
+    "doc": "Guarda un dato o preferencia importante sobre el usuario en la memoria permanente.\n\nArgs:\n    texto: Dato a recordar en una frase corta.\n    categoria: Categoría como 'preferencia', 'proyecto', 'nota' o 'general'."
+  },
+  "reproducir_youtube": {
+    "firma": "(self, busqueda: 'str') -> 'str'",
+    "doc": "Busca un video oficial real (verificando catálogo musical si es canción) y pide reproducirlo en YouTube. Solo confirma reproducción si pudo comprobarla.\n\nArgs:\n    busqueda: Canción, artista (idealmente 'Artista - Canción') o enlace de YouTube, nunca una URL codificada."
+  },
+  "tiene_pendientes_confirmacion": {
+    "firma": "(self) -> 'bool'",
+    "doc": null
+  },
+  "ver_eventos_calendario": {
+    "firma": "(self, dias: 'int' = 3) -> 'str'",
+    "doc": "Consulta tus eventos reales en Google Calendar (sincronizados con celular y reloj).\n\nArgs:\n    dias: Cantidad de días hacia adelante a consultar (por defecto 3; usa 1 para solo hoy)."
+  },
+  "ver_recordatorios": {
+    "firma": "(self) -> 'str'",
+    "doc": "Lista todos los recordatorios pendientes."
+  },
+  "ver_recuerdos": {
+    "firma": "(self) -> 'str'",
+    "doc": "Muestra todos los recuerdos guardados sobre el usuario."
+  },
+  "ver_temporizadores": {
+    "firma": "(self) -> 'str'",
+    "doc": "Lista temporizadores en curso con su identificador y tiempo restante."
+  },
+  "vigilar_descargas": {
+    "firma": "(self, etiqueta: 'str' = 'descarga') -> 'str'",
+    "doc": "Vigila la carpeta de Descargas en segundo plano y avisa por voz y al celular cuando termine la descarga activa.\n\nArgs:\n    etiqueta: Nombre opcional de lo que se está descargando (por ejemplo 'el juego' o 'el video')."
+  }
+}
