@@ -54,9 +54,10 @@ def main():
         js("JSON.stringify({hidden:document.getElementById('permission-prompt').hidden,notice:document.getElementById('notice').textContent})",result)
         Core.QTimer.singleShot(300,app.quit)
 
+    # La ventana es un lienzo transparente fijo de 624 px; lo que cambia de tamaño es la cápsula.
     with DemoServer(ROOT/'assets') as demo:
         Core.QTimer.singleShot(900,find)
-        Core.QTimer.singleShot(1400,lambda:capture('taki-isla-nativa-reposo.png',328))
+        Core.QTimer.singleShot(1400,lambda:capture('taki-isla-nativa-reposo.png',624))
         Core.QTimer.singleShot(1600,listen)
         Core.QTimer.singleShot(2700,lambda:capture('taki-isla-nativa-escucha.png',624))
         Core.QTimer.singleShot(2900,permission)
