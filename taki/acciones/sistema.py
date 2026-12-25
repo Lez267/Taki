@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import os
 import platform
-import re
 import shutil
 import subprocess
 import threading
@@ -19,6 +18,7 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 from .. import multimedia
+from .aplicaciones import buscar_aplicacion
 from .comun import ES_WINDOWS
 
 URLS_SEGURAS = {
@@ -259,9 +259,13 @@ def abrir_aplicacion(contexto, nombre: str) -> str:
             return f"No encontré la aplicación '{raw}' instalada en Windows."
 
         candidatos = catalogo_linux.get(clave, [])
-        # Solo permitir coincidencia directa segura en PATH si es alfanumérico simple
-        if not candidatos and re.fullmatch(r"[a-z0-9][a-z0-9._-]{1,30}", clave):
-            candidatos = [clave]
+        if not candidatos:
+            # Fuera del catálogo solo se abren aplicaciones publicadas en el menú del sistema,
+            # nunca un binario cualquiera del PATH (evita eludir permisos con «poweroff»).
+            orden = buscar_aplicacion(clave, contexto._norm)
+            if orden:
+                subprocess.Popen(orden, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return f"Abriendo {raw}."
 
         for c in candidatos:
             if c.startswith("flatpak:"):
