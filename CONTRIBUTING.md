@@ -30,8 +30,11 @@ Ejecuta todas las comprobaciones locales:
 .venv/bin/python -B -m unittest discover -s tests -p "test_*.py"
 
 # 2. Sintaxis y pruebas de interfaz JavaScript
-node --test tests/test_letras_kinetic.mjs tests/test_text_transition.mjs
-node tests/test_lyrics_race.cjs
+node --test tests/test_isla_widgets.cjs tests/test_letras_kinetic.mjs tests/test_text_transition.mjs \
+  tests/test_lyrics_race.cjs tests/test_lyrics_clock.cjs
+
+# 3. Smoke tests de las ventanas Qt (sin pantalla ni claves)
+.venv/bin/python -B tests/run_smokes.py
 ```
 
 ## Reglas clave del repositorio

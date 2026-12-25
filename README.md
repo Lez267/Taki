@@ -110,7 +110,7 @@ Los paquetes de **Windows x64** y **Linux x64** se compilan y verifican automát
 
 | Área | Linux (x64) | Windows (x64) |
 | :--- | :---: | :---: |
-| Interfaz Isla, Notch, Panorama y Escritorio 3D | ✅ Probado en equipo real | 🧪 Arrancado en CI (`--smoke-test`) |
+| Interfaz Isla, Notch, Panorama y Escritorio 3D | ✅ Probado en equipo real | 🧪 Carga de Qt y recursos en CI (`--smoke-test`); falta prueba visual real |
 | 6 diseños visuales (*Hoshi–Kagami*) y letras cinéticas | ✅ Probado en equipo real | 🧪 Pendiente de prueba visual real |
 | Audio, micrófono, wake-word y reproductor multimedia | ✅ Probado en PipeWire / PulseAudio | 🧪 Pendiente de prueba en hardware real |
 | Paquete / instalador compilado en GitHub Actions | ✅ `.tar.gz` portable + `install.sh` | ✅ `TakiSetup.exe` (instalación silenciosa en CI) |
@@ -129,7 +129,7 @@ python3 -m venv .venv
 Arranca **Taki** (en el primer inicio te guiará paso a paso para elegir tu nombre, saludo, diseño y voz):
 
 ```bash
-# Linux — Isla + Escritorio sincronizados
+# Linux — abre la Isla; el Escritorio se muestra desde la bandeja
 ./start_isla.sh
 
 # Modo demo (sin micrófono ni API key, ideal para probar los 6 diseños)
@@ -162,9 +162,12 @@ En Windows desde código fuente usa `start_isla.bat`, `start_taki.bat` o `python
 # Pruebas de Python
 .venv/bin/python -B -m unittest discover -s tests -p "test_*.py"
 
-# Pruebas de letras cinéticas y transiciones de navegación
-node --test tests/test_letras_kinetic.mjs tests/test_text_transition.mjs
-node tests/test_lyrics_race.cjs
+# Pruebas de interfaz en JavaScript
+node --test tests/test_isla_widgets.cjs tests/test_letras_kinetic.mjs tests/test_text_transition.mjs \
+  tests/test_lyrics_race.cjs tests/test_lyrics_clock.cjs
+
+# Smoke tests de las ventanas Qt (sin pantalla ni claves)
+.venv/bin/python -B tests/run_smokes.py
 ```
 
 Para crear un nuevo **Release** automático con ejecutables de Windows y Linux:
