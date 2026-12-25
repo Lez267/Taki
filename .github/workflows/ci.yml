@@ -78,7 +78,8 @@ jobs:
             libcups2 libdrm2 libgbm1 libpango-1.0-0 libcairo2
 
       - name: Install runtime and desktop dependencies
-        run: python -m pip install --require-hashes --only-binary :all: -r requirements-ci.txt
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r requirements-ci.txt
 
       - name: Run Qt interface smoke tests
         run: python -B tests/run_smokes.py --jobs 2
