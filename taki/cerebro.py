@@ -186,6 +186,21 @@ def _thinking_config_gemini(model_name: str):
     return None
 
 
+TIMEOUT_GEMINI_MS = 60_000
+
+
+def _es_tiempo_agotado(exc: BaseException) -> bool:
+    """Reconoce el límite de tiempo aunque el SDK lo envuelva o cambie de cliente HTTP."""
+    vistos: set[int] = set()
+    actual: BaseException | None = exc
+    while actual is not None and id(actual) not in vistos:
+        vistos.add(id(actual))
+        if isinstance(actual, TimeoutError) or type(actual).__name__.endswith(("Timeout", "TimeoutException")):
+            return True
+        actual = actual.__cause__ or actual.__context__
+    return "DEADLINE_EXCEEDED" in str(exc)
+
+
 class Cerebro:
     def __init__(
         self,
@@ -290,7 +305,11 @@ class Cerebro:
         from google import genai
         from google.genai import types
 
-        self._client = genai.Client(api_key=self.cfg.gemini_api_key)
+        self._client = genai.Client(
+            api_key=self.cfg.gemini_api_key,
+            # Sin límite, una red colgada bloquearía todos los turnos siguientes.
+            http_options=types.HttpOptions(timeout=TIMEOUT_GEMINI_MS),
+        )
         cal_on = self.herramientas.calendario.esta_configurado() and self.herramientas.ajustes.activo("calendario")
         cfg_kwargs = dict(
             system_instruction=construir_system_prompt(
@@ -500,6 +519,8 @@ class Cerebro:
                 msg = str(exc)
                 if "API_KEY_INVALID" in msg or "401" in msg:
                     return "Tu clave de Gemini no es válida. Revísala en el archivo punto env."
+                if _es_tiempo_agotado(exc):
+                    return "Gemini tardó demasiado en responder. Revisa tu conexión e inténtalo de nuevo."
                 if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
                     return "Llegamos al límite temporal de peticiones gratis de Gemini. Intenta de nuevo en unos segundos."
                 if ("503" in msg or "UNAVAILABLE" in msg) and intento == 0:
