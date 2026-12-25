@@ -16,6 +16,10 @@ def configurar_stdio_empaquetado(datos_dir: Path, argv: list[str]) -> None:
             sys.stdout = log
         if sys.stderr is None:
             sys.stderr = log
+    for flujo in (sys.stdout, sys.stderr):
+        # Salidas heredadas del proceso padre: nunca fallar por un acento ni retener el último error.
+        if hasattr(flujo, 'reconfigure'):
+            flujo.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
     if sys.stdin is None:
         sys.stdin = open(os.devnull, 'r', encoding='utf-8')
 
