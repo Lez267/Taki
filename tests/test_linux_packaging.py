@@ -1,6 +1,10 @@
 """Portable Linux release-boundary tests; never import the live assistant or Qt."""
 import importlib.util
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -40,6 +44,40 @@ class LinuxPackagingTests(unittest.TestCase):
         self.assertIn(".local/share/taki/app", content)
         self.assertIn("--uninstall", content)
         self.assertNotIn("sudo", content)
+
+    @unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("bash"), "Requiere Linux y bash")
+    def test_linux_installer_reinstalls_without_deleting_itself(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary) / "home"
+            package = Path(temporary) / "paquete"
+            package.mkdir()
+            shutil.copy2(ROOT / "packaging/linux/install.sh", package / "install.sh")
+            app = home / ".local/share/taki/app"
+            data = home / ".local/share/taki/datos/notas.json"
+            data.parent.mkdir(parents=True)
+            data.write_text("[]")
+
+            def run(script, *args):
+                return subprocess.run(["bash", str(script), *args], env={**os.environ, "HOME": str(home)},
+                                      capture_output=True, text=True, timeout=20)
+
+            for version in ("1", "2"):  # Instalación inicial y actualización.
+                (package / "Taki").write_text(f"#!/bin/sh\necho {version}\n")
+                (package / "Taki").chmod(0o755)
+                result = run(package / "install.sh")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"echo {version}", (app / "Taki").read_text())
+
+            result = run(app / "install.sh")  # La copia instalada, sin --uninstall.
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((app / "Taki").is_file())
+            self.assertTrue((home / ".local/bin/taki").is_file())
+            self.assertEqual(sorted(p.name for p in app.parent.iterdir()), ["app", "datos"])
+
+            result = run(app / "install.sh", "--uninstall")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(app.exists())
+            self.assertTrue(data.is_file())
 
     def test_linux_audit_allows_internal_so_symlink_and_rejects_escape_or_secrets(self):
         builder = self.builder()

@@ -20,9 +20,18 @@ if [[ ! -x "${SCRIPT_DIR}/Taki" ]]; then
   exit 1
 fi
 
-mkdir -p "${INSTALL_DIR}" "${BIN_DIR}" "${APPS_DIR}" "${ICONS_DIR}"
-rm -rf "${INSTALL_DIR}"
-cp -a "${SCRIPT_DIR}" "${INSTALL_DIR}"
+mkdir -p "$(dirname "${INSTALL_DIR}")" "${BIN_DIR}" "${APPS_DIR}" "${ICONS_DIR}"
+if [[ -d "${INSTALL_DIR}" && "${SCRIPT_DIR}" -ef "${INSTALL_DIR}" ]]; then
+  # Se ejecutó la copia ya instalada: no hay nada que copiar, solo se reparan los accesos.
+  echo "Taki ya está instalado aquí; se actualizarán solo los accesos directos."
+else
+  # Copiar primero a un lugar temporal: si falla, la instalación anterior queda intacta.
+  STAGING_DIR="$(mktemp -d "${INSTALL_DIR}.nuevo.XXXXXX")"
+  trap 'rm -rf "${STAGING_DIR}"' EXIT
+  cp -a "${SCRIPT_DIR}" "${STAGING_DIR}/app"
+  rm -rf "${INSTALL_DIR}"
+  mv "${STAGING_DIR}/app" "${INSTALL_DIR}"
+fi
 chmod +x "${INSTALL_DIR}/Taki"
 
 if [[ -f "${INSTALL_DIR}/_internal/taki.png" ]]; then
