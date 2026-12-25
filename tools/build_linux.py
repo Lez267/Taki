@@ -27,6 +27,7 @@ from tools.build_windows import (  # noqa: E402
     audit_bundle,
     is_forbidden_bundle_path,
     project_files,
+    require_voice_detector,
     validate_version,
     write_notices,
 )
@@ -128,6 +129,7 @@ def build(args):
 
     bundle = build_root / "dist/Taki"
     audit_linux_bundle(bundle)
+    require_voice_detector(bundle)
 
     install_sh = ROOT / "packaging/linux/install.sh"
     if install_sh.is_file():

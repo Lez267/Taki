@@ -395,7 +395,16 @@ MENSAJE_FALLO_ESCUCHA = (
     "No puedo escucharte ahora: revisa que haya un micrófono conectado y, si es la primera vez, "
     "que tengas internet para descargar el modelo de voz. Puedes seguir escribiéndome."
 )
+MENSAJE_INSTALACION_INCOMPLETA = (
+    "A esta instalación le falta un archivo necesario para reconocer tu voz. "
+    "Vuelve a instalar Taki; mientras tanto, puedes seguir escribiéndome."
+)
 ESPERAS_REINTENTO_ESCUCHA = (2.0, 5.0, 15.0, 30.0)
+
+
+def _mensaje_fallo_escucha(exc: Exception) -> str:
+    # ONNX Runtime no usa FileNotFoundError: se reconoce por el archivo del detector de voz.
+    return MENSAJE_INSTALACION_INCOMPLETA if "silero_" in str(exc) else MENSAJE_FALLO_ESCUCHA
 
 
 def _registrar_fallo_escucha(exc: Exception) -> None:
@@ -623,7 +632,7 @@ def modo_continuo(
             estado_rt["forzado_pendiente"] = False
             _registrar_fallo_escucha(exc)
             if ui and (fallos_escucha == 1 or pedido_directo):
-                ui.publicar("error", jarvis=MENSAJE_FALLO_ESCUCHA)
+                ui.publicar("error", jarvis=_mensaje_fallo_escucha(exc))
             # El atajo o un cambio en Ajustes despiertan el evento y reintentan de inmediato.
             despertar_ev.clear()
             despertar_ev.wait(timeout=ESPERAS_REINTENTO_ESCUCHA[min(fallos_escucha, len(ESPERAS_REINTENTO_ESCUCHA)) - 1])

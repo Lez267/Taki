@@ -68,6 +68,66 @@ class WindowsPackagingTests(unittest.TestCase):
                     builder.audit_bundle(bundle)
                 target.unlink()
 
+    def test_bundle_must_include_only_the_silero_voice_detector(self):
+        builder = self.builder()
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = Path(temporary)
+            assets = bundle / "_internal/faster_whisper/assets"
+            assets.mkdir(parents=True)
+            with self.assertRaisesRegex(RuntimeError, "Silero"):
+                builder.require_voice_detector(bundle)
+            detector = assets / "silero_vad_v6.onnx"
+            detector.touch()
+            with self.assertRaisesRegex(RuntimeError, "Silero"):  # Vacío equivale a ausente.
+                builder.require_voice_detector(bundle)
+            detector.write_bytes(b"model")
+            builder.require_voice_detector(bundle)
+            builder.audit_bundle(bundle)
+            for relative in ("_internal/faster_whisper/assets/voice.onnx", "_internal/silero_vad_v6.onnx",
+                             "_internal/faster_whisper/assets/silero_vad.pt", "_internal/otro/faster_whisper/assets/silero_vad_v6.onnx"):
+                target = bundle / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"model")
+                with self.subTest(relative=relative), self.assertRaisesRegex(ValueError, "forbidden"):
+                    builder.audit_bundle(bundle)
+                target.unlink()
+
+    def test_specs_collect_the_voice_detector_and_no_other_model(self):
+        import os
+        import sys
+        from types import ModuleType
+        from unittest import mock
+
+        def collect_all(package):
+            names = ("silero_vad_v6.onnx", "voice.onnx", "weights.pt", "model.bin", "data.txt")
+            return [(f"/site/{package}/assets/{name}", f"{package}/assets") for name in names], [], []
+
+        hooks = ModuleType("PyInstaller.utils.hooks")
+        hooks.collect_all, hooks.collect_submodules = collect_all, lambda package: []
+        modules = {"PyInstaller": ModuleType("PyInstaller"), "PyInstaller.utils": ModuleType("PyInstaller.utils"),
+                   "PyInstaller.utils.hooks": hooks}
+        for system in ("windows", "linux"):
+            analysis = mock.Mock()
+            namespace = {"Analysis": analysis, "PYZ": mock.Mock(), "EXE": mock.Mock(), "COLLECT": mock.Mock()}
+            spec = ROOT / f"packaging/{system}/taki.spec"
+            with mock.patch.dict(sys.modules, modules), mock.patch.dict(os.environ, {"TAKI_BUILD_SOURCE": str(ROOT)}):
+                exec(compile(spec.read_text(encoding="utf-8"), str(spec), "exec"), namespace)
+            collected = [source for source, _ in analysis.call_args.kwargs["datas"] if source.startswith("/site/")]
+            with self.subTest(system=system):
+                self.assertEqual([source for source in collected if not source.endswith("data.txt")],
+                                 ["/site/faster_whisper/assets/silero_vad_v6.onnx"])
+                self.assertIn("/site/onnxruntime/assets/data.txt", collected)
+
+    def test_notices_include_the_silero_license(self):
+        import json
+        builder = self.builder()
+        with tempfile.TemporaryDirectory() as temporary:
+            notices = Path(temporary) / "THIRD_PARTY_NOTICES"
+            builder.write_notices(notices)
+            self.assertIn("Silero Team", (notices / "silero-vad/LICENSE.txt").read_text(encoding="utf-8"))
+            inventory = json.loads((notices / "inventory.json").read_text(encoding="utf-8"))
+            self.assertIn("silero-vad", [item["name"] for item in inventory])
+
     def test_unsafe_version_cannot_enter_installer_definitions(self):
         builder = self.builder()
         self.assertEqual(builder.validate_version("1.2.3"), "1.2.3")

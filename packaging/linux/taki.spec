@@ -38,11 +38,15 @@ for package in (
         package_data, package_bins, package_imports = collect_all(package)
     except Exception:
         continue
+    # Models never ship, except Silero's voice detector: faster-whisper needs it to transcribe.
     datas += [
         (src, dst)
         for src, dst in package_data
-        if Path(src).suffix.lower() not in {'.onnx', '.pt', '.pth', '.safetensors', '.gguf'}
-        and Path(src).name.lower() not in {'model.bin', 'pytorch_model.bin'}
+        if (package == 'faster_whisper' and Path(src).name.lower().startswith('silero_'))
+        or (
+            Path(src).suffix.lower() not in {'.onnx', '.pt', '.pth', '.safetensors', '.gguf'}
+            and Path(src).name.lower() not in {'model.bin', 'pytorch_model.bin'}
+        )
     ]
     binaries += package_bins
     hiddenimports += package_imports

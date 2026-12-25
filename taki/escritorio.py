@@ -428,7 +428,11 @@ def main(argv=None):
             escribir_json_atomico(Path(tmp_dir)/'smoke.json',{'ok':True})
         from .voz import Voz
         from .voz_config import ServicioVoz
-        print('Taki: recursos, Qt, persistencia y voz disponibles.');return 0
+        # El detector de voz va dentro del paquete: sin él, Taki no puede transcribir.
+        import numpy as np
+        from faster_whisper.vad import get_speech_timestamps
+        get_speech_timestamps(np.zeros(16000,dtype=np.float32))
+        print('Taki: recursos, Qt, persistencia, voz y reconocimiento disponibles.');return 0
     try:
         qt=desktop_modules();Core=qt[0];app=qt[2].QApplication.instance() or qt[2].QApplication([sys.argv[0]])
         app.setStyleSheet('QDialog,QMenu{background:#222c28;color:#f4f1e9} QDialog QLabel,QDialog QCheckBox{color:#d7dfd6} QDialog QLineEdit,QDialog QSpinBox,QDialog QComboBox{background:#303b34;color:#f4f1e9;padding:8px;border:1px solid #63715f;border-radius:7px} QDialog QPushButton{background:#bfd2b9;color:#243323;border-radius:7px;padding:9px 16px} QMenu::item{padding:7px 20px} QMenu::item:selected{background:#48594d}')

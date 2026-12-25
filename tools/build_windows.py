@@ -42,6 +42,9 @@ PUBLIC_ASSETS = (
 FORBIDDEN_NAMES = {".env", "google_credentials.json", "google_token.json", "credentials.json", "token.json"}
 FORBIDDEN_DIRS = {"datos", "private", ".git", ".aws", ".codex", ".venv"}
 MODEL_SUFFIXES = {".onnx", ".pt", ".pth", ".safetensors", ".gguf"}
+# Única excepción: el detector de voz de Silero (MIT) que acompaña a faster-whisper.
+# Sin él, la versión instalada no puede reconocer la voz.
+VOICE_DETECTOR = re.compile(r"(?:_internal/)?faster_whisper/assets/silero_[a-z0-9_]+\.onnx")
 
 
 def validate_version(value: str) -> str:
@@ -96,9 +99,19 @@ def is_forbidden_bundle_path(relative: Path) -> bool:
         bool(names & forbidden_dirs)
         or name in FORBIDDEN_NAMES
         or name.startswith(".env.")
-        or relative.suffix.lower() in MODEL_SUFFIXES
+        or (relative.suffix.lower() in MODEL_SUFFIXES and not is_voice_detector(relative))
         or name in {"model.bin", "pytorch_model.bin"}
     )
+
+
+def is_voice_detector(relative: Path) -> bool:
+    return VOICE_DETECTOR.fullmatch(relative.as_posix().lower()) is not None
+
+
+def require_voice_detector(bundle: Path) -> None:
+    """Fail the build when the voice detector is missing: speech recognition would not work."""
+    if not any(is_voice_detector(path.relative_to(bundle)) and path.stat().st_size for path in bundle.rglob("*.onnx")):
+        raise RuntimeError("Bundle is missing the Silero voice detector (faster_whisper/assets/silero_*.onnx)")
 
 
 def audit_bundle(bundle: Path) -> None:
@@ -137,6 +150,11 @@ def write_notices(destination: Path):
                     shutil.copy2(source, out)
                     copied.append(str(relative))
         report.append({"name": name, "version": distribution.version, "license_files": copied})
+    # Silero VAD no es una distribución propia: su modelo viaja dentro de faster-whisper.
+    silero = destination / "silero-vad"
+    silero.mkdir(exist_ok=True)
+    shutil.copy2(ROOT / "packaging/licenses/silero-vad.txt", silero / "LICENSE.txt")
+    report.append({"name": "silero-vad", "version": "bundled with faster-whisper", "license_files": ["LICENSE.txt"]})
     (destination / "inventory.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     shutil.copy2(ROOT / "packaging/windows/THIRD_PARTY_NOTICES.md", destination / "README.md")
 
@@ -188,6 +206,7 @@ def build(args):
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--distpath", str(build_root / "dist"), "--workpath", str(build_root / "pyinstaller"), str(ROOT / "packaging/windows/taki.spec")], cwd=stage, env=environment, check=True)
     bundle = build_root / "dist/Taki"
     audit_bundle(bundle)
+    require_voice_detector(bundle)
     # Process exit codes, rather than PowerShell's GUI-process behavior, gate release.
     subprocess.run([str(bundle / "Taki.exe"), "--smoke-test"], cwd=bundle, check=True, timeout=90)
     output = build_root / "installer"
