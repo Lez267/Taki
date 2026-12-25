@@ -181,12 +181,17 @@ class EjecucionYConfirmacionRapidaTests(unittest.TestCase):
         mock_tono.assert_called_once_with("ok")
 
         # Pero una consulta de hora SIEMPRE habla aunque el modo sea 'sonido'
-        with patch("taki.comandos_rapidos.reproducir_tono_confirmacion", return_value=True) as mock_tono:
-            resp_hora = procesar("¿qué horas son?")
-        self.assertIn("las", resp_hora.lower())
-        cerebro.responder.assert_not_called()
-        voz.hablar.assert_called_once()
-        mock_tono.assert_not_called()
+        # (reloj fijo: a la una se dice «es la una», no «son las»).
+        for hora, esperado in ((13, "Es la una con 58 de la tarde."), (17, "Son las 5 con 58 de la tarde.")):
+            voz.hablar.reset_mock()
+            with self.subTest(hora=hora), \
+                 patch("taki.comandos_rapidos.datetime", wraps=datetime) as reloj, \
+                 patch("taki.comandos_rapidos.reproducir_tono_confirmacion", return_value=True) as mock_tono:
+                reloj.now.return_value = datetime(2026, 12, 24, hora, 58)
+                self.assertEqual(procesar("¿qué horas son?"), esperado)
+                cerebro.responder.assert_not_called()
+                voz.hablar.assert_called_once()
+                mock_tono.assert_not_called()
 
         # Modo 'voz': pausa habla con voz y no toca el tono
         voz.hablar.reset_mock()
