@@ -51,9 +51,20 @@ class IslaTests(unittest.TestCase):
         from taki.isla import child_command
         self.assertEqual(child_command(9012, ['--silencio']),
                          [sys.executable, '-m', 'taki.app', '--ui', '--sin-ventana', '--puerto', '9012', '--silencio'])
-        for extra in (['--puerto', '80'], ['--puerto=80'], ['--sin-ui'], ['--isla'], ['--pulsar'], ['--texto']):
+        for extra in (['--puerto', '80'], ['--puerto=80'], ['--sin-ui'], ['--isla'], ['--pulsar'], ['--texto'],
+                      ['--desconocida'], ['suelto'], ['--silencio; reboot'], ['--permisos'], ['--permisos', 'root'],
+                      ['--permisos=root'], ['--silencio=1']):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 child_command(9012, extra)
+
+    def test_engine_accepts_only_its_documented_options(self):
+        from taki.isla import engine_options
+        self.assertEqual(engine_options([]), [])
+        self.assertEqual(engine_options(['--unificado', '--silencio', '--bajo-consumo']),
+                         ['--unificado', '--silencio', '--bajo-consumo'])
+        for extra in (['--permisos', 'consulta'], ['--permisos=consulta']):
+            with self.subTest(extra=extra):
+                self.assertEqual(engine_options(extra), ['--permisos', 'consulta'])
 
     def test_health_requires_child_token_and_real_state(self):
         from taki.isla import probe_health
