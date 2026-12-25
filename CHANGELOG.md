@@ -9,6 +9,7 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 
 ### Corregido
 - Taki sigue funcionando si no hay micrófono o no se puede descargar el modelo de voz, y vuelve a intentarlo.
+- En Windows, la música de YouTube muestra la carátula del disco en lugar de la miniatura del video, igual que en Linux.
 - Un archivo de notas, recordatorios o memoria dañado se aparta en lugar de sobrescribirse.
 - Un fallo al avisar ya no detiene los demás recordatorios, y *No molestar* los aplaza en vez de borrarlos.
 - Las consultas a Gemini tienen un tiempo máximo de espera.

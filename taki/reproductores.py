@@ -146,6 +146,9 @@ class Reproductores:
         self._portada_fuente = ''
         self._portada_pista = None
         self._portada_cache = None
+        self._portada_sistema = None  # Imagen que entrega Windows junto con los metadatos.
+        self._portada_sistema_video = False
+        self._portada_de_api = False
         self._portada_api_cache = {}
         self._portada_thread = None
         self._portada_reintento = 0.0
@@ -315,12 +318,19 @@ class Reproductores:
         if clave != self._portada_clave:
             self._portada_clave, self._portada_fuente, self._portada_pista = clave, fuente, pista
             self._portada_cache = None
+            self._portada_sistema, self._portada_sistema_video, self._portada_de_api = None, False, False
             self._portada_reintento = 0.0
         if imagen:
-            self._portada_cache = imagen
+            if imagen != self._portada_sistema:
+                self._portada_sistema = imagen
+                self._portada_sistema_video = self._es_miniatura_de_video(pista, imagen)
+            if not (self._portada_sistema_video and self._portada_de_api):
+                self._portada_cache = imagen
         puede_buscar_api = bool(pista and pista.identificada and self._api_portada_activa())
         necesita_cargar = bool(fuente or puede_buscar_api)
-        if (necesita_cargar and not self._portada_cache and time.monotonic() >= self._portada_reintento
+        # La miniatura del video se muestra mientras tanto, pero no sustituye a la carátula del disco.
+        mejorable = puede_buscar_api and self._portada_sistema_video and not self._portada_de_api
+        if (necesita_cargar and (not self._portada_cache or mejorable) and time.monotonic() >= self._portada_reintento
                 and not (self._portada_thread and self._portada_thread.is_alive())):
             self._portada_thread = threading.Thread(target=self._cargar_portada,
                 daemon=True, name='taki-media-portada')
@@ -331,6 +341,9 @@ class Reproductores:
         while True:
             with self._media_lock:
                 clave, fuente, pista = self._portada_clave, self._portada_fuente, self._portada_pista
+                if pista and self._portada_sistema_video:
+                    # Firefox se identifica en Windows con un código; el título se limpia igual que en YouTube.
+                    pista = replace(pista, reproductor='youtube')
             imagen = None
             es_yt_thumb = bool(fuente and urlsplit(fuente).hostname in _HOSTS_MINIATURA_YT)
             es_icono_nav = bool(fuente and fuente.startswith('file://') and pista and any(b in str(pista.reproductor or '').casefold() for b in _NAVEGADORES_MPRIS))
@@ -344,13 +357,27 @@ class Reproductores:
                 imagen = self._buscar_portada_api(pista)
             with self._media_lock:
                 if clave == self._portada_clave:
-                    self._portada_cache = imagen
+                    if not self._portada_sistema or self._portada_sistema_video:
+                        self._portada_cache = imagen or self._portada_sistema
+                        self._portada_de_api = bool(imagen)
                     self._portada_reintento = time.monotonic() + 30
                     self._portada_thread = None
                     return
                 if not self._portada_fuente and not (self._portada_pista and self._api_portada_activa()):
                     self._portada_thread = None
                     return
+
+    @staticmethod
+    def _es_miniatura_de_video(pista, imagen) -> bool:
+        """Distingue el fotograma que publica un navegador de una carátula cuadrada de Spotify y similares."""
+        if any(nav in str(pista.reproductor or '').casefold() for nav in _NAVEGADORES_MPRIS):
+            return True
+        try:
+            from PIL import Image
+            with Image.open(BytesIO(imagen[0])) as image:
+                return image.width > image.height * 1.2
+        except Exception:
+            return False
 
     @staticmethod
     def _norm_texto(val: str) -> str:

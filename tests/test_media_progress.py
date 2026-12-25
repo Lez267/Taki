@@ -15,9 +15,9 @@ from PIL import Image
 from taki.reproductores import MonitorMusica, Pista, Reproductores
 
 
-def png():
+def png(tamano=(2, 2), color='navy'):
     salida = BytesIO()
-    Image.new('RGB', (2, 2), 'navy').save(salida, 'PNG')
+    Image.new('RGB', tamano, color).save(salida, 'PNG')
     return salida.getvalue()
 
 
@@ -349,6 +349,71 @@ class CoverTests(unittest.TestCase):
         self.assertEqual(Reproductores._coincidencia_portada('Loca (Remix)', 'KHEA, Duki & Cazzu', 'WACHA', ['KHEA x DUKI', 'KHEA']), 0.0)
         self.assertGreaterEqual(Reproductores._coincidencia_portada('WACHA', 'KHEA', 'WACHA', ['KHEA x DUKI', 'KHEA']), 6.0)
         self.assertGreaterEqual(Reproductores._coincidencia_portada('Pininfarina (Remix)', 'Rei, Neo Pistea & Duki', 'Pininfarina (Remix)', ['Rei, Neo Pistea, DUKI', 'Rei']), 6.0)
+
+
+class WindowsCoverTests(unittest.TestCase):
+    """GSMTC siempre entrega una imagen: en YouTube es el fotograma del video, no la carátula del disco."""
+
+    def setUp(self):
+        self.internet = True
+        self.media = Reproductores(sistema='Windows', permitir_api_portada=lambda: self.internet)
+        self.miniatura = self.media._validar_portada(png((16, 9), 'red'))
+        self.caratula = self.media._validar_portada(png((4, 4), 'green'))
+
+    def publicar(self, pista, imagen):
+        with self.media._media_lock:
+            self.media._seleccionar_portada_locked(pista, '', imagen)
+            hilo = self.media._portada_thread
+        if hilo:
+            hilo.join(2)
+
+    def test_album_cover_replaces_browser_video_thumbnail(self):
+        pista = Pista('Canción', 'Artista', 'Chrome', 'Playing')
+        entrada, seguir = threading.Event(), threading.Event()
+        def buscar(_):
+            entrada.set(); seguir.wait(2)
+            return self.caratula
+        with patch.object(self.media, '_buscar_portada_api', side_effect=buscar) as api:
+            with self.media._media_lock:
+                self.media._seleccionar_portada_locked(pista, '', self.miniatura)
+            self.assertTrue(entrada.wait(1))
+            self.assertEqual(self.media.portada_local(), self.miniatura)  # Mientras busca, se ve la miniatura.
+            hilo = self.media._portada_thread
+            seguir.set(); hilo.join(2)
+            self.assertEqual(self.media.portada_local(), self.caratula)
+            self.publicar(pista, self.miniatura)  # La siguiente lectura no la vuelve a cambiar.
+        self.assertEqual(self.media.portada_local(), self.caratula)
+        api.assert_called_once()
+
+    def test_thumbnail_is_kept_when_no_album_cover_is_found(self):
+        with patch.object(self.media, '_buscar_portada_api', return_value=None):
+            self.publicar(Pista('Canción', 'Artista', 'MSEdge', 'Playing'), self.miniatura)
+        self.assertEqual(self.media.portada_local(), self.miniatura)
+
+    def test_square_cover_from_a_music_app_is_not_replaced(self):
+        with patch.object(self.media, '_buscar_portada_api') as api:
+            self.publicar(Pista('Canción', 'Artista', 'Spotify.exe', 'Playing'), self.caratula)
+        self.assertEqual(self.media.portada_local(), self.caratula)
+        api.assert_not_called()
+
+    def test_firefox_code_is_searched_with_browser_title_rules(self):
+        with patch.object(self.media, '_buscar_portada_api', return_value=self.caratula) as api:
+            self.publicar(Pista('Canción (Official Video)', 'Artista', '308046B0AF4A39CB', 'Playing'), self.miniatura)
+        self.assertEqual(api.call_args.args[0].reproductor, 'youtube')
+        self.assertEqual(self.media.portada_local(), self.caratula)
+
+    def test_no_search_without_internet_permission_and_new_song_starts_clean(self):
+        self.internet = False
+        with patch.object(self.media, '_buscar_portada_api', return_value=self.caratula) as api:
+            self.publicar(Pista('Canción', 'Artista', 'Chrome', 'Playing'), self.miniatura)
+            api.assert_not_called()
+            self.assertEqual(self.media.portada_local(), self.miniatura)
+            self.internet = True
+            self.publicar(Pista('Canción', 'Artista', 'Chrome', 'Playing'), self.miniatura)
+            self.assertEqual(self.media.portada_local(), self.caratula)
+            self.internet = False
+            self.publicar(Pista('Otra', 'Artista', 'Chrome', 'Playing'), self.miniatura)
+        self.assertEqual(self.media.portada_local(), self.miniatura)
 
 
 if __name__ == '__main__':

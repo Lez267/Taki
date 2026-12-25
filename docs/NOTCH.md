@@ -6,7 +6,7 @@ En Diseño → Presentación selecciona **Notch**. Conserva Esencial y Panorama.
 
 En Música, activa **Letras**. La búsqueda opcional envía título, artista, álbum y duración a [LRCLIB](https://lrclib.net/docs); no necesita tu cuenta de Spotify o YouTube. Se respeta el ajuste general de Internet. La letra puede no existir o corresponder a otra versión de la canción: la duración ayuda a distinguirlas.
 
-Spotify y YouTube utilizan la sesión multimedia que publica el sistema (MPRIS/playerctl en Linux; GSMTC en Windows). La portada se muestra si la aplicación la ofrece y puede leerse con seguridad. No se graba audio para identificar la canción.
+Spotify y YouTube utilizan la sesión multimedia que publica el sistema (MPRIS/playerctl en Linux; GSMTC en Windows). La portada se muestra si la aplicación la ofrece y puede leerse con seguridad. Si el navegador solo ofrece la miniatura del video, Taki busca la carátula del disco por título y artista; si no la encuentra o Internet está desactivado, conserva la miniatura. No se graba audio para identificar la canción.
 
 - Lyricsfile y Enhanced LRC con tiempos por palabra: marcado progresivo con degradado.
 - LRC por línea: seguimiento de líneas sin inventar tiempos de palabras.
