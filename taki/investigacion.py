@@ -22,6 +22,7 @@ USER_AGENT = (
 )
 MAX_BYTES = 600_000
 DEFAULT_TIMEOUT = 8.0
+TIMEOUT_GEMINI_MS = 45_000  # La búsqueda con fuentes tarda más que una petición normal.
 
 
 def _ip_es_privada_o_reservada(ip_str: str) -> bool:
@@ -395,7 +396,7 @@ def _investigar_con_gemini_google(tema: str, api_key: str, model_name: str) -> s
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=TIMEOUT_GEMINI_MS))
         try:
             prompt = (
                 "Investiga en tiempo real usando Google Search y responde en español con hechos verificados, "

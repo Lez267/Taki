@@ -176,14 +176,16 @@ class UiIaEndpointTests(unittest.TestCase):
         # Al iniciar de nuevo Gemini, debe construir un cliente nuevo con la nueva clave y modelo.
         creados: list[_ClienteFalso] = []
 
-        def _client_factory(api_key: str):
+        def _client_factory(api_key: str, http_options=None):
             c = _ClienteFalso(api_key)
+            c.http_options = http_options
             creados.append(c)
             return c
 
         fake_types = SimpleNamespace(
             ThinkingConfig=lambda **kw: kw,
             GenerateContentConfig=lambda **kw: kw,
+            HttpOptions=lambda **kw: kw,
             Content=lambda **kw: kw,
             Part=SimpleNamespace(from_text=lambda text: text),
         )
@@ -198,6 +200,7 @@ class UiIaEndpointTests(unittest.TestCase):
 
         self.assertEqual(len(creados), 1)
         self.assertEqual(creados[0].api_key, "test-fake-key-12345")
+        self.assertGreater(creados[0].http_options["timeout"], 0)
         self.assertEqual(creados[0].created_chats[0]["model"], "gemini-2.5-flash")
 
     def test_post_ia_switch_to_ollama_and_clear_key(self):
