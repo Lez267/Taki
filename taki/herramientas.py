@@ -67,6 +67,9 @@ class Herramientas:
     def _leer_json_lista(self, ruta: Path) -> list[dict]:
         return comun._leer_json_lista(ruta)
 
+    def _leer_json_lista_para_editar(self, ruta: Path) -> list[dict]:
+        return comun._leer_json_lista_para_editar(ruta)
+
     def _guardar_json_lista(self, ruta: Path, items: list[dict]) -> None:
         return comun._guardar_json_lista(ruta, items)
 

@@ -5,11 +5,10 @@ comportamiento anterior y no inicia recursos externos.
 """
 from __future__ import annotations
 
-import json
 import platform
 import unicodedata
 from pathlib import Path
-from ..persistencia import escribir_json_atomico
+from ..persistencia import DatosIlegibles, escribir_json_atomico, leer_lista_json
 
 ES_WINDOWS = platform.system() == "Windows"
 
@@ -20,13 +19,16 @@ def _norm(texto: str) -> str:
 
 
 def _leer_json_lista(ruta: Path) -> list[dict]:
-    if not ruta.exists():
-        return []
+    """Lista para mostrar: si el archivo no se puede leer ahora, se ve vacía."""
     try:
-        data = json.loads(ruta.read_text(encoding="utf-8"))
-        return data if isinstance(data, list) else []
-    except Exception:
+        return leer_lista_json(ruta)
+    except DatosIlegibles:
         return []
+
+
+def _leer_json_lista_para_editar(ruta: Path) -> list[dict]:
+    """Lista que se va a volver a guardar: falla antes que perder datos existentes."""
+    return leer_lista_json(ruta)
 
 
 def _guardar_json_lista(ruta: Path, items: list[dict]) -> None:
