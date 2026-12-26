@@ -15,6 +15,8 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 - Las consultas a Gemini tienen un tiempo máximo de espera.
 - Pellizcar el touchpad o usar Ctrl + rueda ya no amplía la isla ni el notch como si fueran una página web.
 - `install.sh` ya no borra la aplicación si se ejecuta desde la carpeta instalada.
+- El panel de PC reconoce los componentes en Windows y Linux: nombre de la CPU y de las tarjetas gráficas, tipo y velocidad de la RAM, modelo del disco y del equipo.
+- Una tarjeta NVIDIA de portátil que tarda en despertar ya no deja de consultarse hasta reiniciar Taki.
 - Los errores del motor en las versiones empaquetadas quedan en `taki-engine.log`.
 - El reconocimiento de voz funciona en las versiones instaladas: los paquetes de Windows y Linux incluyen el detector de voz Silero VAD.
 - `LICENSE` contiene el texto oficial de Apache 2.0.

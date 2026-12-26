@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import os
-import platform
 import shutil
 import subprocess
 import threading
@@ -51,18 +50,25 @@ def info_sistema(contexto) -> str:
     cpu_txt = f"{cpu['porcentaje']:.0f}%"
     if cpu.get("temperatura_c") is not None:
         cpu_txt += f" ({cpu['temperatura_c']:.0f}°C)"
+    equipo = snap["equipo"]
+    ram_tipo = f" {ram['tipo']}" if ram.get("tipo") else ""
+    disco_modelo = f" ({disco['modelo']})" if disco.get("modelo") else ""
     partes = [
         f"Fecha y hora local: {ahora}",
-        f"Sistema: {platform.system()}",
-        f"CPU: {cpu_txt}",
-        f"RAM: {ram['porcentaje']:.0f}% ({ram['usado_gb']:.1f}/{ram['total_gb']:.1f} GB)",
-        f"Disco: {disco['porcentaje']:.0f}% ({disco['libre_gb']:.0f} GB libres)",
+        f"Sistema: {equipo['sistema']}",
+        f"CPU{' (' + cpu['nombre'] + ')' if cpu.get('nombre') else ''}: {cpu_txt}",
+        f"RAM{ram_tipo}: {ram['porcentaje']:.0f}% ({ram['usado_gb']:.1f}/{ram['total_gb']:.1f} GB)",
+        f"Disco{disco_modelo}: {disco['porcentaje']:.0f}% ({disco['libre_gb']:.0f} GB libres)",
     ]
+    if equipo.get("modelo"):
+        partes.insert(2, f"Equipo: {equipo['modelo']}")
     if gpu.get("disponible") and gpu.get("porcentaje") is not None:
         gpu_txt = f"{gpu['porcentaje']:.0f}%"
         if gpu.get("temperatura_c") is not None:
             gpu_txt += f" ({gpu['temperatura_c']:.0f}°C)"
         partes.append(f"GPU ({gpu['nombre']}): {gpu_txt}")
+    elif gpu.get("nombre"):
+        partes.append(f"GPU: {gpu['nombre']}")
     if bat.get("presente"):
         estado = "cargando" if bat.get("cargando") else "en batería"
         partes.append(f"Batería: {bat['porcentaje']:.0f}% ({estado})")
