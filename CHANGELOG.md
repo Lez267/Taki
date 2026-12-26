@@ -14,6 +14,7 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 - Las consultas a Gemini tienen un tiempo máximo de espera.
 - `install.sh` ya no borra la aplicación si se ejecuta desde la carpeta instalada.
 - Los errores del motor en las versiones empaquetadas quedan en `taki-engine.log`.
+- El reconocimiento de voz funciona en las versiones instaladas: los paquetes de Windows y Linux incluyen el detector de voz Silero VAD.
 - `LICENSE` contiene el texto oficial de Apache 2.0.
 
 ### Pruebas

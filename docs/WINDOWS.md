@@ -42,7 +42,7 @@ El `AppId` es estable para que las actualizaciones reconozcan la instalación pr
 
 ## Primera ejecución y voces
 
-No se empaquetan pesos de Whisper. Al activar reconocimiento de voz por primera vez, faster-whisper necesita conexión para descargar el modelo seleccionado desde su proveedor; después usa caché local. Su tamaño depende del modelo. La caché predeterminada pertenece al perfil del usuario y no al directorio de instalación. La prueba `--smoke-test` no descarga modelos.
+No se empaquetan pesos de Whisper. El único modelo incluido es el detector de voz Silero VAD (MIT, 1,2 MB), que faster-whisper necesita para transcribir; la compilación falla si falta. Al activar reconocimiento de voz por primera vez, faster-whisper necesita conexión para descargar el modelo seleccionado desde su proveedor; después usa caché local. Su tamaño depende del modelo. La caché predeterminada pertenece al perfil del usuario y no al directorio de instalación. La prueba `--smoke-test` no descarga modelos.
 
 Edge TTS necesita conexión. ElevenLabs es opcional: requiere clave propia, acceso a sus voces y créditos; una prueba explícita puede consumirlos. Ollama, si se elige como proveedor, debe instalarse/configurarse aparte con un modelo local. No se incluyen cuentas, créditos, secretos ni credenciales de Google; el inicio de sesión Google sigue pospuesto.
 

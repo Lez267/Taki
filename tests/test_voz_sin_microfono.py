@@ -60,6 +60,14 @@ class EscuchaResistenteTests(unittest.TestCase):
         self.assertFalse(estado["forzado_pendiente"])
         self.assertEqual(estado["forzar_hasta"], 0.0)
 
+    def test_instalacion_incompleta_no_culpa_al_microfono(self):
+        oido = Mock(_whisper=object())
+        oido.grabar_frase.side_effect = [object(), KeyboardInterrupt()]
+        oido.transcribir.side_effect = RuntimeError("Load model from faster_whisper/assets/silero_vad_v6.onnx failed")
+        self.ejecutar(oido)
+        self.assertEqual(self.errores()[0].kwargs["jarvis"], app.MENSAJE_INSTALACION_INCOMPLETA)
+        self.procesar.assert_not_called()
+
     def test_una_orden_fallida_no_se_confunde_con_el_microfono(self):
         oido = Mock(_whisper=object())
         oido.grabar_frase.side_effect = [object(), KeyboardInterrupt()]

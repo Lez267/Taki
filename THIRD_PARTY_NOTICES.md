@@ -24,6 +24,7 @@ Al instalar Taki desde código fuente o compilar un paquete distribuible, se ins
 | :--- | :--- | :--- |
 | **PySide6 / Qt 6 (QtWebEngine, QtWebChannel)** | Ventanas nativas de Escritorio, Isla y Notch | **LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only** (distribuido en modo `onedir` con bibliotecas dinámicas separadas) |
 | **faster-whisper** & **CTranslate2** | Reconocimiento de voz local (STT) | **MIT** |
+| **[Silero VAD](https://github.com/snakers4/silero-vad)** (© 2020-present Silero Team) | Detector de voz incluido con faster-whisper; se distribuye en los instaladores | **MIT** ([texto](packaging/licenses/silero-vad.txt)) |
 | **edge-tts** | Síntesis de voz gratuita (TTS) | **LGPL-3.0-only AND MIT** |
 | **ONNX Runtime** | Motor de inferencia CPU | **MIT** |
 | **google-genai** | Cliente oficial para Google Gemini API | **Apache-2.0** |
@@ -46,5 +47,5 @@ Al instalar Taki desde código fuente o compilar un paquete distribuible, se ins
 ## 3. Servicios externos y privacidad
 
 - **Google Gemini**, **Ollama**, **ElevenLabs**, **Discord**, **Telegram**, **Spotify**, **YouTube** y **Home Assistant** son servicios externos opcionales o independientes propiedad de sus respectivos titulares y se rigen por sus propios términos de servicio.
-- Este repositorio **no incluye** claves API, tokens, credenciales, modelos de voz (`.onnx`, `.bin`), archivos de datos personales ni letras protegidas por derechos de autor.
+- Este repositorio **no incluye** claves API, tokens, credenciales, modelos de voz (`.onnx`, `.bin`), archivos de datos personales ni letras protegidas por derechos de autor. Los instaladores sí incluyen el detector de voz Silero VAD, que se toma de faster-whisper al compilar.
 - Las interfaces, los seis diseños visuales (*Hoshi*, *Sora*, *Iro*, *Washi*, *Suisei*, *Kagami*), las animaciones cinéticas de letras y las transiciones de navegación están implementadas de forma original dentro de este proyecto.

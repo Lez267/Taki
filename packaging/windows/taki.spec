@@ -22,9 +22,11 @@ for package in ('faster_whisper', 'ctranslate2', 'av', 'onnxruntime', 'tokenizer
                 'sounddevice', '_sounddevice_data'):
     package_data, package_bins, package_imports = collect_all(package)
     # Package sample models / downloaded weights are never part of a release.
+    # Only exception: Silero's voice detector, required by faster-whisper to transcribe.
     datas += [(src, dst) for src, dst in package_data
-              if Path(src).suffix.lower() not in {'.onnx', '.pt', '.pth', '.safetensors', '.gguf'}
-              and Path(src).name.lower() not in {'model.bin', 'pytorch_model.bin'}]
+              if (package == 'faster_whisper' and Path(src).name.lower().startswith('silero_'))
+              or (Path(src).suffix.lower() not in {'.onnx', '.pt', '.pth', '.safetensors', '.gguf'}
+                  and Path(src).name.lower() not in {'model.bin', 'pytorch_model.bin'})]
     binaries += package_bins
     hiddenimports += package_imports
 hiddenimports += collect_submodules('taki')
