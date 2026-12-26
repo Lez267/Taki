@@ -13,6 +13,7 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 - Un archivo de notas, recordatorios o memoria dañado se aparta en lugar de sobrescribirse.
 - Un fallo al avisar ya no detiene los demás recordatorios, y *No molestar* los aplaza en vez de borrarlos.
 - Las consultas a Gemini tienen un tiempo máximo de espera.
+- Pellizcar el touchpad o usar Ctrl + rueda ya no amplía la isla ni el notch como si fueran una página web.
 - `install.sh` ya no borra la aplicación si se ejecuta desde la carpeta instalada.
 - Los errores del motor en las versiones empaquetadas quedan en `taki-engine.log`.
 - El reconocimiento de voz funciona en las versiones instaladas: los paquetes de Windows y Linux incluyen el detector de voz Silero VAD.
