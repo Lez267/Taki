@@ -5,12 +5,12 @@
   function demoSystem() {
     const base = [18, 22, 25, 21, 28, 24, 20, 26, 31, 27, 23, 25, 22, 26, 24];
     return {
-      cpu: { porcentaje: 24.0, nucleos_logicos: 10, nucleos_fisicos: 6, frecuencia_mhz: 3100, temperatura_c: 58.0, historial: base },
-      ram: { porcentaje: 54.0, usado_gb: 8.6, total_gb: 16.0, disponible_gb: 7.4 },
-      disco: { porcentaje: 62.0, usado_gb: 310.0, total_gb: 500.0, libre_gb: 190.0, ruta: '/', temperatura_c: 42.0 },
-      gpu: { disponible: true, nombre: 'NVIDIA RTX 4060', porcentaje: 19.0, temperatura_c: 49.0, vram_usada_gb: 1.6, vram_total_gb: 8.0 },
+      cpu: { nombre: 'Intel Core i5-13450HX', porcentaje: 24.0, nucleos_logicos: 10, nucleos_fisicos: 6, frecuencia_mhz: 3100, temperatura_c: 58.0, historial: base },
+      ram: { porcentaje: 54.0, usado_gb: 8.6, total_gb: 16.0, disponible_gb: 7.4, tipo: 'DDR5', velocidad_mts: 4800, modulos: 1, ranuras: 2 },
+      disco: { porcentaje: 62.0, usado_gb: 310.0, total_gb: 500.0, libre_gb: 190.0, ruta: '/', temperatura_c: 42.0, modelo: 'Disco de demostración', tipo: 'SSD NVMe' },
+      gpu: { disponible: true, dedicada: true, nombre: 'NVIDIA GeForce RTX 4060', porcentaje: 19.0, temperatura_c: 49.0, vram_usada_gb: 1.6, vram_total_gb: 8.0, controlador: '572.83', consumo_w: 21.4, otras: ['Intel UHD Graphics'] },
       bateria: { presente: true, porcentaje: 82.0, cargando: true, minutos_restantes: null, modo: 'portatil', aviso_bajo_pct: 15 },
-      equipo: { sistema: 'Linux', tiempo_encendido_s: 9420, tiempo_encendido: '2h 37m', actualizado: '12:00:00' },
+      equipo: { sistema: 'Linux', modelo: 'Equipo de demostración', tiempo_encendido_s: 9420, tiempo_encendido: '2h 37m', actualizado: '12:00:00' },
     };
   }
 
@@ -32,6 +32,25 @@
     if (typeof mins !== 'number' || !Number.isFinite(mins) || mins <= 0) return '';
     const h = Math.floor(mins / 60), m = mins % 60;
     return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m} min`;
+  }
+
+  const joinInfo = (...parts) => parts.filter(Boolean).join(' · ');
+
+  function ramInfo(ram) {
+    const slots = ram.modulos ? `${ram.modulos} ${ram.modulos === 1 ? 'módulo' : 'módulos'}${ram.ranuras ? ` de ${ram.ranuras} ranuras` : ''}` : '';
+    return joinInfo(ram.tipo, ram.velocidad_mts ? `${ram.velocidad_mts} MT/s` : '', slots);
+  }
+
+  function gpuInfo(gpu) {
+    const vram = gpu.vram_total_gb
+      ? (typeof gpu.vram_usada_gb === 'number' ? `VRAM ${gpu.vram_usada_gb}/${gpu.vram_total_gb} GB` : `VRAM ${gpu.vram_total_gb} GB`)
+      : '';
+    return joinInfo(
+      vram,
+      typeof gpu.consumo_w === 'number' ? `${Math.round(gpu.consumo_w)} W` : '',
+      gpu.controlador ? `Controlador ${gpu.controlador}` : '',
+      gpu.disponible ? '' : 'Sin sensor de carga'
+    );
   }
 
   function createSystemModule({ state, transport, api, ui, callbacks }) {
@@ -124,16 +143,20 @@
       const cpuTitleRow = make('div', 'sys-card-label');
       cpuTitleRow.append(
         sysIcon('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),
-        make('span', '', 'Procesador · CPU')
+        make('span', '', cpu.nombre || 'Procesador · CPU')
       );
       const freqTxt = typeof cpu.frecuencia_mhz === 'number' ? `${(cpu.frecuencia_mhz / 1000).toFixed(2)} GHz` : '';
-      const coresTxt = cpu.nucleos_logicos ? `${cpu.nucleos_logicos} hilos` : '';
-      heroLeft.append(cpuTitleRow, make('p', 'sys-sub', [coresTxt, freqTxt].filter(Boolean).join(' · ') || 'Uso en tiempo real'));
+      const coresTxt = cpu.nucleos_fisicos ? `${cpu.nucleos_fisicos} núcleos` : '';
+      const threadsTxt = cpu.nucleos_logicos ? `${cpu.nucleos_logicos} hilos` : '';
+      heroLeft.append(cpuTitleRow, make('p', 'sys-sub', joinInfo(cpu.nombre ? 'Procesador' : '', coresTxt, threadsTxt, freqTxt) || 'Uso en tiempo real'));
 
       const heroRight = make('div', 'sys-hero-stats');
       const hasTemp = typeof cpu.temperatura_c === 'number' && Number.isFinite(cpu.temperatura_c);
       const tempPill = make('span', `sys-temp-pill is-${tempTone(cpu.temperatura_c)}`);
-      tempPill.innerHTML = `<i aria-hidden="true"></i>${hasTemp ? `${Math.round(cpu.temperatura_c)}°C` : 'Temp N/D'}`;
+      tempPill.innerHTML = `<i aria-hidden="true"></i>${hasTemp ? `${cpu.temperatura_aproximada ? '≈' : ''}${Math.round(cpu.temperatura_c)}°C` : 'Temp N/D'}`;
+      tempPill.title = !hasTemp
+        ? 'El sistema no comparte la temperatura del procesador sin permisos de administrador'
+        : cpu.temperatura_aproximada ? 'Temperatura aproximada: zona térmica del equipo' : 'Temperatura del procesador';
       const cpuVal = make('strong', `sys-hero-pct is-${sysTone(cpu.porcentaje, 70, 88)}`, numeric(cpu.porcentaje, '%'));
       heroRight.append(tempPill, cpuVal);
       heroHead.append(heroLeft, heroRight);
@@ -151,6 +174,13 @@
         return track;
       };
 
+      const addInfo = (card, text, title = text) => {
+        if (!text) return;
+        const line = make('p', 'sys-detail is-info', text);
+        line.title = title;
+        card.append(line);
+      };
+
       const ramCard = make('article', 'sys-card');
       const ramTop = make('div', 'sys-card-top');
       const ramLabel = make('div', 'sys-card-label');
@@ -158,6 +188,7 @@
       ramTop.append(ramLabel, make('strong', `sys-metric is-${sysTone(ram.porcentaje, 78, 90)}`, numeric(ram.porcentaje, '%')));
       const ramDetail = make('p', 'sys-detail', `${ram.usado_gb ?? '—'} / ${ram.total_gb ?? '—'} GB · ${ram.disponible_gb ?? '—'} GB libres`);
       ramCard.append(ramTop, mkBar(ram.porcentaje, sysTone(ram.porcentaje, 78, 90)), ramDetail);
+      addInfo(ramCard, ramInfo(ram), joinInfo(ram.fabricante, ramInfo(ram)));
 
       const diskCard = make('article', 'sys-card');
       const diskTop = make('div', 'sys-card-top');
@@ -171,6 +202,7 @@
       diskTop.append(diskLabel, diskRight);
       const diskDetail = make('p', 'sys-detail', `${disco.libre_gb ?? '—'} GB libres de ${disco.total_gb ?? '—'} GB`);
       diskCard.append(diskTop, mkBar(disco.porcentaje, sysTone(disco.porcentaje, 82, 93)), diskDetail);
+      addInfo(diskCard, joinInfo(disco.tipo, disco.modelo));
 
       const gpuCard = make('article', 'sys-card');
       const gpuTop = make('div', 'sys-card-top');
@@ -183,22 +215,17 @@
       if (gpu.disponible && typeof gpu.porcentaje === 'number') {
         gpuRight.append(make('strong', `sys-metric is-${sysTone(gpu.porcentaje, 80, 92)}`, numeric(gpu.porcentaje, '%')));
       } else {
-        gpuRight.append(make('span', 'sys-chip', 'Integrada'));
+        gpuRight.append(make('span', 'sys-chip', gpu.dedicada ? 'Dedicada' : 'Integrada'));
       }
       gpuTop.append(gpuLabel, gpuRight);
       const gpuBar = gpu.disponible && typeof gpu.porcentaje === 'number'
         ? mkBar(gpu.porcentaje, sysTone(gpu.porcentaje, 80, 92))
         : mkBar(100, 'subtle');
-      const gpuMeta = [];
-      if (gpu.nombre) gpuMeta.push(gpu.nombre);
-      if (gpu.vram_usada_gb !== null && gpu.vram_usada_gb !== undefined && gpu.vram_total_gb) {
-        gpuMeta.push(`VRAM ${gpu.vram_usada_gb}/${gpu.vram_total_gb} GB`);
-      } else if (!gpu.disponible) {
-        gpuMeta.push('Sin sensor de carga');
-      }
-      const gpuDetail = make('p', 'sys-detail', gpuMeta.join(' · ') || 'GPU del sistema');
-      gpuDetail.title = gpu.nombre || '';
+      const gpuDetail = make('p', 'sys-detail', gpu.nombre || 'GPU del sistema');
+      gpuDetail.title = joinInfo(gpu.nombre, ...(gpu.otras || []));
       gpuCard.append(gpuTop, gpuBar, gpuDetail);
+      addInfo(gpuCard, gpuInfo(gpu));
+      if (gpu.otras?.length) addInfo(gpuCard, `También: ${gpu.otras.join(', ')}`);
 
       const batCard = make('article', 'sys-card');
       const batTop = make('div', 'sys-card-top');
@@ -225,7 +252,11 @@
 
       const foot = make('div', 'sys-footer');
       const footLeft = make('span', 'sys-foot-meta');
-      footLeft.innerHTML = `<i class="sys-live-dot" aria-hidden="true"></i>${eq.sistema || 'Sistema'} · Encendido ${eq.tiempo_encendido || '—'}`;
+      const liveDot = make('i', 'sys-live-dot');
+      liveDot.setAttribute('aria-hidden', 'true');
+      const footText = make('span', 'sys-foot-text', joinInfo(eq.modelo, eq.sistema || 'Sistema', `Encendido ${eq.tiempo_encendido || '—'}`));
+      footText.title = footText.textContent;
+      footLeft.append(liveDot, footText);
       const footRight = make('div', 'sys-foot-right');
       footRight.append(make('span', 'sys-foot-time', demo ? 'Demo' : (eq.actualizado || '')));
       const refBtn = make('button', 'text-button sys-refresh', 'Actualizar');
@@ -268,8 +299,8 @@
         return cardEl;
       };
 
-      const cpuTemp = typeof cpu.temperatura_c === 'number' ? `${Math.round(cpu.temperatura_c)}°C` : '';
-      const cpuSub = [cpu.nucleos_fisicos ? `${cpu.nucleos_fisicos}C` : '', cpu.frecuencia_mhz ? `${(cpu.frecuencia_mhz / 1000).toFixed(1)} GHz` : ''].filter(Boolean).join(' · ') || 'Procesador';
+      const cpuTemp = typeof cpu.temperatura_c === 'number' ? `${cpu.temperatura_aproximada ? '≈' : ''}${Math.round(cpu.temperatura_c)}°C` : '';
+      const cpuSub = cpu.nombre || joinInfo(cpu.nucleos_fisicos ? `${cpu.nucleos_fisicos}C` : '', cpu.frecuencia_mhz ? `${(cpu.frecuencia_mhz / 1000).toFixed(1)} GHz` : '') || 'Procesador';
       const tileCpu = mkTile('CPU', numeric(cpu.porcentaje, '%'), cpu.porcentaje, sysTone(cpu.porcentaje, 75, 90), cpuSub, cpuTemp, tempTone(cpu.temperatura_c));
 
       const ramSub = ram.total_gb ? `${ram.usado_gb}/${ram.total_gb} GB` : 'Memoria';
@@ -279,7 +310,7 @@
       if (gpu.disponible) {
         const gTemp = typeof gpu.temperatura_c === 'number' ? `${Math.round(gpu.temperatura_c)}°C` : '';
         const gVal = typeof gpu.porcentaje === 'number' ? numeric(gpu.porcentaje, '%') : (gTemp || 'Activa');
-        const gSub = gpu.vram_total_gb ? `${gpu.vram_usada_gb ?? 0}/${gpu.vram_total_gb} GB` : (gpu.nombre || 'GPU');
+        const gSub = (gpu.nombre || 'GPU').replace(/^NVIDIA GeForce /, '');
         tile3 = mkTile('GPU', gVal, gpu.porcentaje ?? 35, sysTone(gpu.porcentaje, 80, 92), gSub, gTemp, tempTone(gpu.temperatura_c));
       } else if (bat.presente) {
         const low = !bat.cargando && typeof bat.porcentaje === 'number' && bat.porcentaje <= 15;
@@ -386,6 +417,8 @@
     sysTone,
     tempTone,
     formatMinutes,
+    ramInfo,
+    gpuInfo,
     createSystemModule,
   });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

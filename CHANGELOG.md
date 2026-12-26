@@ -13,6 +13,8 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 - Un fallo al avisar ya no detiene los demás recordatorios, y *No molestar* los aplaza en vez de borrarlos.
 - Las consultas a Gemini tienen un tiempo máximo de espera.
 - `install.sh` ya no borra la aplicación si se ejecuta desde la carpeta instalada.
+- El panel de PC reconoce los componentes en Windows y Linux: nombre de la CPU y de las tarjetas gráficas, tipo y velocidad de la RAM, modelo del disco y del equipo.
+- Una tarjeta NVIDIA de portátil que tarda en despertar ya no deja de consultarse hasta reiniciar Taki.
 - Los errores del motor en las versiones empaquetadas quedan en `taki-engine.log`.
 - `LICENSE` contiene el texto oficial de Apache 2.0.
 

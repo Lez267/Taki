@@ -836,6 +836,30 @@ test('simultaneous weather requests: older slow GET /clima cannot overwrite newe
   }
 });
 
+test('system panel names the components and says when a sensor is missing', async () => {
+  const h = createHarness();
+  try {
+    h.island.classList.add('expanded');
+    h.widgets.tabChanged('system');
+    await flush();
+    const data = sampleSystem(22);
+    Object.assign(data.cpu, { nombre: 'Intel Core i5-13450HX', nucleos_fisicos: 10, temperatura_c: null });
+    Object.assign(data.ram, { tipo: 'DDR5', velocidad_mts: 4800, modulos: 1, ranuras: 2 });
+    Object.assign(data.disco, { modelo: 'Micron 2400', tipo: 'SSD NVMe' });
+    data.gpu = { disponible: false, dedicada: true, nombre: 'NVIDIA GeForce RTX 5050 Laptop GPU', porcentaje: null, vram_total_gb: 8, otras: ['Intel UHD Graphics'] };
+    Object.assign(data.equipo, { modelo: 'LENOVO LOQ 15IRX10', sistema: 'Windows 11 Home 24H2' });
+    h.pending.find(p => p.url === '/sistema').resolve(data);
+    await flush();
+    const text = h.document.getElementById('system-panel').textContent;
+    for (const expected of ['Intel Core i5-13450HX', '10 núcleos', 'DDR5 · 4800 MT/s · 1 módulo de 2 ranuras', 'SSD NVMe · Micron 2400',
+      'NVIDIA GeForce RTX 5050 Laptop GPU', 'Dedicada', 'VRAM 8 GB', 'También: Intel UHD Graphics', 'LENOVO LOQ 15IRX10 · Windows 11 Home 24H2'])
+      assert.ok(text.includes(expected), `falta: ${expected}`);
+    assert.ok(!text.includes('Integrada') && !text.includes('undefined') && !text.includes('null'));
+  } finally {
+    h.widgets.dispose();
+  }
+});
+
 test('simultaneous system requests: older poll cannot overwrite newer manual refresh', async () => {
   const h = createHarness();
   try {
