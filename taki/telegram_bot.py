@@ -112,7 +112,12 @@ def _sintetizar_nota_voz(texto: str, voice: str, rate: str, pitch: str, tmp_dir:
 
 
 class TelegramBotListener:
-    """Escucha mensajes de texto y notas de voz SOLO del TELEGRAM_CHAT_ID autorizado."""
+    """Atiende texto y notas de voz SOLO del dueño, en su chat privado con el bot.
+
+    TELEGRAM_CHAT_ID también puede ser un grupo o canal, pero entonces solo sirve
+    para recibir avisos: allí escribe más gente y el identificador es del chat,
+    no de una persona.
+    """
 
     def __init__(
         self,
@@ -224,9 +229,28 @@ class TelegramBotListener:
         except Exception:
             pass
 
+    def _autorizado(self, msg: dict) -> bool:
+        """Comprueba quién escribe, no solo desde qué chat.
+
+        En un chat privado, Telegram usa el mismo identificador para el chat y la
+        persona. En grupos y canales no coinciden, así que nunca se autorizan.
+        """
+        dueno = str(self.cfg.telegram_chat_id or "").strip()
+        chat = msg.get("chat")
+        autor = msg.get("from")
+        if not dueno or not isinstance(chat, dict) or not isinstance(autor, dict):
+            return False
+        return (
+            chat.get("type") == "private"
+            and str(chat.get("id", "")).strip() == dueno
+            and str(autor.get("id", "")).strip() == dueno
+        )
+
     def _loop(self) -> None:
         self._descartar_pendientes()
-        chat_autorizado = str(self.cfg.telegram_chat_id).strip()
+        if str(self.cfg.telegram_chat_id).strip().startswith("-") and self.on_log:
+            self.on_log("Telegram: el Chat ID es de un grupo o canal. Solo enviaré avisos; "
+                        "para dar órdenes usa el ID de tu chat privado.")
 
         while not self._stop.is_set():
             try:
@@ -238,11 +262,10 @@ class TelegramBotListener:
                 for upd in res.get("result") or []:
                     self._offset = upd["update_id"] + 1
                     msg = upd.get("message") or {}
-                    chat_id = str((msg.get("chat") or {}).get("id", "")).strip()
-                    # Seguridad estricta: ignorar cualquier chat que no sea el del propietario
-                    if not chat_id or chat_id != chat_autorizado:
+                    # Seguridad estricta: ignorar a cualquier persona que no sea el propietario
+                    if not self._autorizado(msg):
                         continue
-                    self._procesar_update(chat_id, msg)
+                    self._procesar_update(str(msg["chat"]["id"]).strip(), msg)
             except Exception:
                 if self._stop.wait(4.0):
                     break
