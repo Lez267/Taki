@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable
 
 from .persistencia import escribir_json_atomico
+from .procedencia import Procedencia
 
 
 SOLO_LECTURA = frozenset({
@@ -42,6 +43,7 @@ class GestorPermisos:
         self.ruta = Path(ruta)
         self.on_evento = on_evento
         self.timeout = max(0.0, float(timeout))
+        self.procedencia = Procedencia()
         self._condicion = threading.Condition(threading.RLock())
         self._pendientes: dict[str, dict] = {}
         self._historial: deque[dict] = deque(maxlen=50)
@@ -114,7 +116,11 @@ class GestorPermisos:
                 generacion = self._generacion
             nombre = funcion.__name__
             denegado = f'No ejecuté {nombre}: permiso denegado, cancelado o vencido.'
-            if not self.solicitar(nombre, enlace.arguments, (inspect.getdoc(funcion) or '').split('\n\n', 1)[0]):
+            motivo = self.procedencia.motivo(nombre, enlace.arguments)
+            descripcion = motivo or (inspect.getdoc(funcion) or '').split('\n\n', 1)[0]
+            if not self.solicitar(nombre, enlace.arguments, descripcion, delicada=bool(motivo)):
+                if motivo:
+                    return f'{denegado} {motivo}. Si hace falta, la persona puede escribirlo en su mensaje.'
                 return denegado
             with self._condicion:
                 if not self._vigente(generacion):
@@ -128,12 +134,18 @@ class GestorPermisos:
                 # el evento de ejecución, sin mantener el bloqueo durante red.
                 if self._modo == 'consulta' and nombre not in SOLO_LECTURA:
                     return denegado
-            return funcion(*enlace.args, **enlace.kwargs)
+            salida = funcion(*enlace.args, **enlace.kwargs)
+            self.procedencia.registrar_resultado(nombre, salida)
+            return salida
 
         return protegida
 
-    def solicitar(self, nombre: str, argumentos: dict, descripcion: str = '') -> bool:
-        """Espera una única decisión del propietario sobre esta copia exacta."""
+    def solicitar(self, nombre: str, argumentos: dict, descripcion: str = '', *, delicada: bool = False) -> bool:
+        """Espera una única decisión del propietario sobre esta copia exacta.
+
+        ``delicada`` pide permiso también para una herramienta que normalmente no lo
+        necesita. En modo consulta, que nunca pregunta, equivale a denegarla.
+        """
         try:
             argumentos = copy.deepcopy(argumentos)
         except Exception:
@@ -149,10 +161,10 @@ class GestorPermisos:
                 'generacion': generacion,
             }
             if self._modo == 'consulta':
-                permitido = nombre in SOLO_LECTURA
+                permitido = nombre in SOLO_LECTURA and not delicada
                 self._registrar(solicitud, 'permitido' if permitido else 'denegado')
                 return permitido
-            if self._modo == 'amplio' or nombre in COTIDIANAS:
+            if self._modo == 'amplio' or (nombre in COTIDIANAS and not delicada):
                 self._registrar(solicitud, 'permitido')
                 return True
             self._pendientes[solicitud['id']] = solicitud
