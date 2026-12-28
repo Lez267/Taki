@@ -12,7 +12,7 @@ class EscritorioHttpTests(unittest.TestCase):
             ui.iniciar(False)
             def call(method,path,data=None,headers=None):
                 c=http.client.HTTPConnection('127.0.0.1',ui.puerto,timeout=3)
-                h={'Content-Type':'application/json',**(headers or {})}
+                h={'Content-Type':'application/json','X-Taki-Isla-Token':'test-owner',**(headers or {})}
                 c.request(method,path,json.dumps(data) if data is not None else None,h)
                 r=c.getresponse();raw=r.read();status=r.status;c.close();return status,raw
             try:
@@ -20,7 +20,7 @@ class EscritorioHttpTests(unittest.TestCase):
                 state=json.loads(call('GET','/escritorio')[1]);self.assertEqual(state['vista'],'ambos');self.assertEqual(state['activacion'],'apagado')
                 self.assertEqual(call('POST','/escritorio',{'activacion':'otro'})[0],400)
                 self.assertEqual(call('POST','/escritorio',{'vista':'isla'},{'Origin':'https://foreign.test'})[0],403)
-                self.assertEqual(call('POST','/salir')[0],403);self.assertEqual(events,[])
-                self.assertEqual(call('POST','/salir',headers={'X-Taki-Isla-Token':'test-owner'})[0],200);self.assertEqual(events,['salir'])
+                self.assertEqual(call('POST','/salir',headers={'X-Taki-Isla-Token':'otra'})[0],401);self.assertEqual(events,[])
+                self.assertEqual(call('POST','/salir')[0],200);self.assertEqual(events,['salir'])
                 safe=json.loads(call('GET','/voz/configuracion')[1]);self.assertNotIn('api_key',safe)
             finally:ui.cerrar()

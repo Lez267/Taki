@@ -6,12 +6,16 @@ import threading
 from pathlib import Path
 from typing import Callable, Optional
 
+from . import acceso
 from .config import DATOS_DIR
 
 PUERTO_FILE = DATOS_DIR / "puerto.txt"
 
 
-def guardar_puerto_activo(puerto: int) -> None:
+def guardar_puerto_activo(puerto: int, clave: str = "") -> None:
+    """Publica el puerto y la clave para el atajo global y ``taki.isla --url``."""
+    if clave:
+        acceso.guardar_clave(clave)
     try:
         PUERTO_FILE.parent.mkdir(parents=True, exist_ok=True)
         PUERTO_FILE.write_text(str(puerto), encoding="utf-8")
@@ -19,7 +23,9 @@ def guardar_puerto_activo(puerto: int) -> None:
         pass
 
 
-def limpiar_puerto_activo() -> None:
+def limpiar_puerto_activo(clave: str = "") -> None:
+    if clave:
+        acceso.borrar_clave(clave)
     try:
         if PUERTO_FILE.exists():
             PUERTO_FILE.unlink()

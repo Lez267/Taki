@@ -6,6 +6,7 @@ from contextlib import ExitStack
 from urllib.parse import urlsplit
 from .rutas import BASE_DIR, DATOS_DIR
 from .escritorio_config import PreferenciasEscritorio
+from . import acceso
 from .isla import desktop_modules, launch_child, stop_child, run_desktop, DemoServer
 
 
@@ -64,7 +65,7 @@ class InstanciaUnica:
 
 class ControlEscritorio:
     def __init__(self,url,prefs,instance=None,demo=False,view=None,background=False):
-        self.url=url;self.origin=urlsplit(url);self.prefs=prefs;self.instance=instance;self.demo=demo
+        self.url=url;self.origin=urlsplit(url);self.token='';self.prefs=prefs;self.instance=instance;self.demo=demo
         self.options=prefs.serializar();self.last_state=None;self.buffer=bytearray();self.pending_settings=False
         if view:self.options['vista']=view
         self.background=background or self.options['iniciar_minimizado'];self.desktop=None;self.closed=False
@@ -117,6 +118,7 @@ class ControlEscritorio:
             def interceptRequest(self,info):
                 u=info.requestUrl()
                 if not (u.scheme()=='qrc' or (u.scheme()=='http' and u.host()==owner.origin.hostname and u.port()==owner.origin.port)):info.block(True)
+                elif owner.token and u.scheme()=='http':info.setHttpHeader(acceso.CABECERA.encode(),owner.token.encode())
         self.filter=Filter(self.profile);self.profile.setUrlRequestInterceptor(self.filter)
         self.page=Page(self.profile,web);web.setPage(self.page);self.web=web
         self.page.fullScreenRequested.connect(lambda r:r.reject());self.profile.downloadRequested.connect(lambda r:r.cancel())
@@ -157,6 +159,7 @@ class ControlEscritorio:
     def request(self,path):
         Core=self.qt[0];req=self.N.QNetworkRequest(Core.QUrl(f'{self.origin.scheme}://{self.origin.netloc}'+path))
         req.setTransferTimeout(5000 if path!='/events' else 0)
+        if self.token:req.setRawHeader(acceso.CABECERA.encode(),self.token.encode())
         req.setRawHeader(b'Origin',f'{self.origin.scheme}://{self.origin.netloc}'.encode());return req
     def json_request(self,path,callback,data=None,max_bytes=256000,on_error=None):
         req=self.request(path);req.setHeader(self.N.QNetworkRequest.KnownHeaders.ContentTypeHeader,'application/json')

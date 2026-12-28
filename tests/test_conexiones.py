@@ -137,13 +137,13 @@ class ConexionesTests(unittest.TestCase):
             ui.iniciar(False)
             self.addCleanup(ui.cerrar)
 
-            with urlopen(f"{ui.url}/conexiones", timeout=5) as r:
+            with urlopen(Request(f"{ui.url}/conexiones", headers={"X-Taki-Isla-Token": ui.clave}), timeout=5) as r:
                 self.assertFalse(json.loads(r.read())["discord_activo"])
 
             req = Request(
                 f"{ui.url}/conexiones",
                 data=json.dumps({"discord_bot_token": "tok-123", "discord_user_id": "123456789"}).encode(),
-                headers={"Content-Type": "application/json", "Origin": ui.url},
+                headers={"Content-Type": "application/json", "Origin": ui.url, "X-Taki-Isla-Token": ui.clave},
                 method="POST",
             )
             with urlopen(req, timeout=5) as r:
@@ -154,7 +154,7 @@ class ConexionesTests(unittest.TestCase):
             req_test = Request(
                 f"{ui.url}/conexiones/probar",
                 data=json.dumps({"canal": "discord"}).encode(),
-                headers={"Content-Type": "application/json", "Origin": ui.url},
+                headers={"Content-Type": "application/json", "Origin": ui.url, "X-Taki-Isla-Token": ui.clave},
                 method="POST",
             )
             with urlopen(req_test, timeout=5) as r:

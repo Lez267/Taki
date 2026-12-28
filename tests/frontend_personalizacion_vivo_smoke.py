@@ -70,7 +70,8 @@ class _LiveControllerHarness:
     guardar_personalizacion_en_vivo = ControlEscritorio.guardar_personalizacion_en_vivo
     personalize = ControlEscritorio.personalize
 
-    def __init__(self, qt, origin_url: str, app):
+    def __init__(self, qt, origin_url: str, app, token: str):
+        self.token = token
         self.qt = qt
         self.N = QtNetwork
         self.origin = urlsplit(origin_url)
@@ -93,14 +94,14 @@ def _pump_until(app, predicate, timeout_s: float = 4.0) -> bool:
     return bool(predicate())
 
 
-def _start_sse(url: str):
+def _start_sse(url: str, clave: str):
     eventos: queue.Queue[dict] = queue.Queue()
     stop = threading.Event()
     ready = threading.Event()
     resp_holder = [None]
 
     def run():
-        req = Request(url, headers={"Origin": url.rsplit("/events", 1)[0]})
+        req = Request(url, headers={"Origin": url.rsplit("/events", 1)[0], "X-Taki-Isla-Token": clave})
         try:
             with urlopen(req, timeout=5) as resp:
                 resp_holder[0] = resp
@@ -199,10 +200,10 @@ def main() -> int:
         )
         ui_ref[0] = ui
         ui.iniciar(False)
-        sse_q, close_sse = _start_sse(ui.url + "/events")
+        sse_q, close_sse = _start_sse(ui.url + "/events", ui.clave)
         try:
             with patch("taki.rutas.DATOS_DIR", stale_dir):
-                ctrl = _LiveControllerHarness(qt, ui.url, app)
+                ctrl = _LiveControllerHarness(qt, ui.url, app, ui.clave)
 
                 # --- Escenario 1: Abrir desde bandeja carga desde HTTP y Cancelar no envía POST ---
                 ctrl.personalize()

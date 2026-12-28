@@ -6,6 +6,7 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 
 ### Seguridad
 - «Abrir aplicación» ya no puede ejecutar un binario cualquiera del sistema (por ejemplo, `poweroff`) sin pasar por la aprobación de permisos.
+- La API local exige identificarse: otro programa del equipo ya no puede leer tus datos, dar órdenes a Taki ni aprobar permisos con solo conectarse al puerto. En un navegador se entra con un enlace de un solo uso.
 
 ### Corregido
 - Taki sigue funcionando si no hay micrófono o no se puede descargar el modelo de voz, y vuelve a intentarlo.

@@ -18,6 +18,7 @@ import time
 from urllib.parse import urlsplit, urlunsplit
 import webbrowser
 
+from . import acceso
 from .rutas import BASE_DIR, DATOS_DIR
 
 
@@ -84,19 +85,40 @@ def child_command(port: int, extra: list[str]) -> list[str]:
     return [*prefix, '--ui', '--sin-ventana', '--puerto', str(port), *engine_options(extra)]
 
 
-def probe_health(origin: str, token: str | None = None) -> bool:
+def probe_health(origin: str, token: str) -> bool:
+    """Comprueba que responde el motor que conoce la clave, sin revelársela a quien conteste."""
     url = urlsplit(origin)
+    challenge = acceso.crear_reto()
+    expected = acceso.probar(token, url.port, challenge)
     connection = http.client.HTTPConnection(url.hostname, url.port, timeout=0.5)
     try:
-        connection.request('GET', '/estado')
+        connection.request('GET', f'/salud?reto={challenge}')
         response = connection.getresponse()
-        if response.status != 200 or (token is not None and
-                response.getheader('X-Taki-Isla-Token') != token):
+        if response.status != 200:
             return False
-        state = json.loads(response.read(65537))
-        return isinstance(state, dict) and isinstance(state.get('estado'), str)
+        state = json.loads(response.read(4097))
+        return (isinstance(state, dict) and isinstance(state.get('prueba'), str)
+                and acceso.coincide(state['prueba'], expected))
     except (OSError, http.client.HTTPException, ValueError):
         return False
+    finally:
+        connection.close()
+
+
+def entry_link(origin: str, token: str) -> str | None:
+    """Pide al motor un enlace de un solo uso para abrir el panel en el navegador."""
+    url = urlsplit(origin)
+    connection = http.client.HTTPConnection(url.hostname, url.port, timeout=2)
+    try:
+        connection.request('POST', '/entrada', body=b'', headers={acceso.CABECERA: token})
+        response = connection.getresponse()
+        if response.status != 200:
+            return None
+        link = json.loads(response.read(4097)).get('enlace')
+        prefix = f'http://127.0.0.1:{url.port}/entrar?codigo='
+        return link if isinstance(link, str) and link.startswith(prefix) else None
+    except (OSError, http.client.HTTPException, ValueError, AttributeError):
+        return None
     finally:
         connection.close()
 
@@ -108,7 +130,7 @@ def stop_child(child):
             origin=urlsplit(child.taki_origin)
             conn=http.client.HTTPConnection(origin.hostname,origin.port,timeout=1)
             try:
-                conn.request('POST','/salir',body=b'',headers={'X-Taki-Isla-Token':child.taki_token})
+                conn.request('POST','/salir',body=b'',headers={acceso.CABECERA:child.taki_token})
                 conn.getresponse().read(4096);child.wait(timeout=4)
                 return
             except (OSError,http.client.HTTPException,subprocess.TimeoutExpired):pass
@@ -169,7 +191,7 @@ def launch_child(extra: list[str], timeout: float = 90):
         reservation.bind(('127.0.0.1', 0))
         port = reservation.getsockname()[1]
     token = secrets.token_urlsafe(32)
-    env = dict(os.environ, TAKI_ISLA_TOKEN=token, TAKI_PARENT_PID=str(os.getpid()))
+    env = dict(os.environ, **{acceso.VARIABLE: token}, TAKI_PARENT_PID=str(os.getpid()))
     error_log = _open_engine_log() if _engine_without_console() else None
     try:
         child = subprocess.Popen(child_command(port, extra), **_child_popen_kwargs(env, error_log))
@@ -297,7 +319,10 @@ def desktop_modules():
     return QtCore, QtGui, QtWidgets, QtWebChannel, QtWebEngineCore, QtWebEngineWidgets
 
 
-def run_desktop(qt, url: str, screen_index: int, child=None, controller=None) -> int:
+def run_desktop(qt, url: str, screen_index: int, child=None, controller=None, token: str = '') -> int:
+    token = token or getattr(child, 'taki_token', '') or ''
+    if controller is not None:
+        controller.token = token
     Core, Gui, Widgets, Channel, WebCore, WebWidgets = qt
     app = Widgets.QApplication.instance() or Widgets.QApplication([sys.argv[0]])
     app.setApplicationName('Taki · Isla')
@@ -317,6 +342,9 @@ def run_desktop(qt, url: str, screen_index: int, child=None, controller=None) ->
                         and target.port() == trusted.port))
             if not allowed:
                 info.block(True)
+            elif token and target.scheme() == 'http':
+                # La página nunca ve la clave: la añade la ventana, y solo hacia el motor propio.
+                info.setHttpHeader(acceso.CABECERA.encode(), token.encode())
 
     def abrir_externo(target):
         if target.isValid() and target.scheme() == 'https' and target.host():
@@ -450,7 +478,7 @@ def run_desktop(qt, url: str, screen_index: int, child=None, controller=None) ->
             if controller is not None:
                 controller.show_desktop()
             elif trusted.query != 'demo=1':
-                webbrowser.open(panel_url(url))
+                webbrowser.open(entry_link(url, token) or panel_url(url))
 
         def loaded(self, ok):
             if not ok:
@@ -615,16 +643,19 @@ def main(argv=None) -> int:
             child_command(1, extra)  # Validate options before loading Qt or starting anything.
         qt = desktop_modules()
         with ExitStack() as stack:
-            child = None
+            child, token = None, ''
             if args.demo:
                 demo = stack.enter_context(DemoServer(BASE_DIR / 'assets'))
                 url = demo.url
             elif explicit_url:
-                url = explicit_url
+                url, token = explicit_url, acceso.leer_clave()
+                if not probe_health(url, token):
+                    raise RuntimeError('No encontré tu Taki en esa dirección. Comprueba que esté abierto, '
+                                       'el puerto y que use la misma carpeta de datos.')
             else:
                 child, url = launch_child(extra, args.timeout)
                 stack.callback(stop_child, child)
-            return run_desktop(qt, url, args.screen, child)
+            return run_desktop(qt, url, args.screen, child, token=token)
     except (RuntimeError, ValueError, OSError) as exc:
         print(f'Isla: {exc}', file=sys.stderr)
         return 1

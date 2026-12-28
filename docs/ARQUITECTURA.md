@@ -200,6 +200,14 @@ Cada subsistema utiliza un mecanismo concreto según su frecuencia y origen:
 
 El servidor `TakiUI` escucha en `127.0.0.1` y valida `Host`, `Origin` y `Sec-Fetch-Site` en `_origen_confiable()`, además de límites de cuerpo (8 MiB), `Content-Type` y rechazo de `Transfer-Encoding` (`taki/ui.py:451-579`).
 
+Además, cada petición debe identificarse (`_identificado()` y `taki/acceso.py`) con la clave del motor en `X-Taki-Isla-Token` o con la cookie que entrega un enlace de entrada; si no, recibe `401`. La clave cambia en cada arranque y se guarda en `acceso.txt`, legible solo por el usuario. Esto no protege frente a un programa que ya pueda leer los archivos de ese usuario.
+
+| Ruta sin identificación | Qué devuelve |
+|---|---|
+| `/salud?reto=…` | Prueba HMAC de que el motor conoce la clave, sin revelarla |
+| `/entrar?codigo=…` | Cambia un código de un solo uso (10 minutos) por la cookie y redirige a `/` |
+| `/assets/…` | Archivos estáticos de la interfaz |
+
 ### Rutas que admiten `GET` y `POST` (JSON)
 | Ruta | `GET` | `POST` (cuerpo) | Servicio / controlador real |
 | :--- | :--- | :--- | :--- |
@@ -237,14 +245,15 @@ El servidor `TakiUI` escucha en `127.0.0.1` y valida `Host`, `Origin` y `Sec-Fet
 | `/callar` | Vacío | Detiene la síntesis/reproducción de voz activa |
 | `/hotkey` | Vacío | Activa escucha directa o silencia si está hablando |
 | `/nueva_charla` | Vacío | Reinicia historial de conversación |
-| `/salir` | Vacío + `X-Taki-Isla-Token` | Cierra ordenadamente el motor (`403` si el token no coincide) |
+| `/salir` | Vacío + `X-Taki-Isla-Token` | Cierra ordenadamente el motor (`403` si no lo pide la ventana que lo inició) |
+| `/entrada` | Vacío | Crea un enlace de entrada de un solo uso para el navegador |
 
 ### Rutas solo `GET`
 | Ruta | Contenido |
 | :--- | :--- |
 | `/`, `/isla`, `/assets/*` | HTML de Escritorio (inyecta `permisos-panel.js`), HTML de Isla y recursos estáticos |
 | `/events` | Flujo SSE (`text/event-stream`) con estado inicial y eventos publicados por `TakiUI.publicar()` |
-| `/estado` | Estado actual en JSON + cabecera `X-Taki-Isla-Token` |
+| `/estado` | Estado actual en JSON |
 | `/musica`, `/musica/espectro`, `/musica/portada` | Pista activa, bandas FFT y carátula binaria (`204` si no hay portada) |
 | `/sistema`, `/microfonos`, `/historial`, `/exportar_datos` | Métricas del sistema, micrófonos detectados, historial y descarga de respaldo JSON |
 

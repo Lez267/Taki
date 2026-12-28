@@ -122,7 +122,7 @@ class UiIaEndpointTests(unittest.TestCase):
 
     def _request(self, method: str, path: str, body: dict | None = None):
         data = json.dumps(body).encode("utf-8") if body is not None else None
-        headers = {"Origin": self.base}
+        headers = {"Origin": self.base, "X-Taki-Isla-Token": self.ui.clave}
         if data is not None:
             headers["Content-Type"] = "application/json"
         req = urllib.request.Request(f"{self.base}{path}", data=data, headers=headers, method=method)

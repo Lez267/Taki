@@ -47,7 +47,7 @@ def main():
         ui.iniciar(False)
         try:
             for t,fn in [(700,find),(1500,request_weather),(4200,inspect),(4500,save),(5400,finish)]:Core.QTimer.singleShot(t,fn)
-            run_desktop(qt,ui.url+'/isla',0)
+            run_desktop(qt,ui.url+'/isla',0,token=ui.clave)
         finally:weather.cerrar();ui.cerrar()
     print(json.dumps({'fallos':fail,'consultas_clima':len(calls)},ensure_ascii=False));return bool(fail)
 if __name__=='__main__':raise SystemExit(main())

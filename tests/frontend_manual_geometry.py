@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory() as tmp,patch('taki.ui.guardar_puerto_activo')
         print(json.dumps(results))
         app.quit()
     Core.QTimer.singleShot(1800,check)
-    try:run_desktop(qt,ui.url+'/isla',0,controller=controller)
+    try:run_desktop(qt,ui.url+'/isla',0,controller=controller,token=ui.clave)
     finally:ui.cerrar()
 
 assert results["manual_expandida"] == results["tras_refrescar_mismos_ajustes"], results

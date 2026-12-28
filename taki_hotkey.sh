@@ -6,4 +6,8 @@ PORT="8765"
 if [ -f "$PORT_FILE" ]; then
   PORT="$(tr -d '[:space:]' < "$PORT_FILE")"
 fi
-curl -sS -m 2 -X POST "http://127.0.0.1:${PORT}/hotkey" >/dev/null 2>&1 || true
+KEY_FILE="$DIR/datos/acceso.txt"
+[ -r "$KEY_FILE" ] || exit 0
+# La clave va por la entrada estándar: como argumento la vería cualquier programa.
+printf 'X-Taki-Isla-Token: %s\n' "$(tr -d '[:space:]' < "$KEY_FILE")" |
+  curl -sS -m 2 -X POST -H @- "http://127.0.0.1:${PORT}/hotkey" >/dev/null 2>&1 || true

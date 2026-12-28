@@ -29,7 +29,7 @@ class DJHttpTests(unittest.TestCase):
         conn=http.client.HTTPConnection('127.0.0.1',self.ui.puerto,timeout=2)
         try:
             conn.request(method,path,body=json.dumps(data) if data is not None else None,
-                         headers={'Content-Type':'application/json',**(headers or {})})
+                         headers={'Content-Type':'application/json','X-Taki-Isla-Token':self.ui.clave,**(headers or {})})
             r=conn.getresponse();return r.status,json.loads(r.read()) if r.status==200 else r.read()
         finally:conn.close()
     def test_get_solo_consulta_estado_sin_llamar_ia(self):

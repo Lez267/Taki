@@ -25,7 +25,7 @@ class NotchHttpTests(unittest.TestCase):
     def req(self,path,data=None,origin=None):
         c=http.client.HTTPConnection('127.0.0.1',self.ui.puerto,timeout=2)
         try:
-            c.request('POST' if data is not None else 'GET',path,body=json.dumps(data) if data is not None else None,headers={'Content-Type':'application/json',**({'Origin':origin} if origin else {})})
+            c.request('POST' if data is not None else 'GET',path,body=json.dumps(data) if data is not None else None,headers={'Content-Type':'application/json','X-Taki-Isla-Token':self.ui.clave,**({'Origin':origin} if origin else {})})
             r=c.getresponse();return r.status,r.read()
         finally:c.close()
     def test_local_endpoints_settings_timer_and_lyrics(self):
