@@ -12,6 +12,7 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 - En Windows, la música de YouTube muestra la carátula del disco en lugar de la miniatura del video, igual que en Linux.
 - Un archivo de notas, recordatorios o memoria dañado se aparta en lugar de sobrescribirse.
 - Un fallo al avisar ya no detiene los demás recordatorios, y *No molestar* los aplaza en vez de borrarlos.
+- El bot de Telegram solo obedece al dueño en su chat privado. Si el Chat ID es de un grupo o canal, Taki únicamente envía avisos.
 - Las consultas a Gemini tienen un tiempo máximo de espera.
 - Pellizcar el touchpad o usar Ctrl + rueda ya no amplía la isla ni el notch como si fueran una página web.
 - `install.sh` ya no borra la aplicación si se ejecuta desde la carpeta instalada.

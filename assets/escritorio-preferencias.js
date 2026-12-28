@@ -521,7 +521,7 @@
                 <label class="field">Tu Chat ID
                   <input type="text" id="tg-cid" autocomplete="off" maxlength="32" placeholder="Obtén tu ID con @userinfobot">
                 </label>
-                <p class="mic-meta">1. Abre <a class="ext-link" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather ↗</a> y envía <code>/newbot</code> para obtener el token. 2. Envíale <code>/start</code> a tu bot y consulta tu Chat ID en <a class="ext-link" href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer">@userinfobot ↗</a>.</p>
+                <p class="mic-meta">1. Abre <a class="ext-link" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather ↗</a> y envía <code>/newbot</code> para obtener el token. 2. Envíale <code>/start</code> a tu bot y consulta tu Chat ID en <a class="ext-link" href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer">@userinfobot ↗</a>. Usa el de tu chat privado: con el de un grupo solo llegarán avisos.</p>
                 <div class="conn-btns">
                   <button type="button" class="ext-btn primary" id="tg-save">Guardar</button>
                   <button type="button" class="ext-btn" id="tg-test">Probar</button>
