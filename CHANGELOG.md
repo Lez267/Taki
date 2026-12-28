@@ -5,6 +5,7 @@ Todos los cambios relevantes de **Taki** se documentan en este archivo siguiendo
 ## [Unreleased]
 
 ### Seguridad
+- Un texto malicioso en una página, documento o imagen ya no puede hacer que Taki envíe tus datos a otra dirección sin preguntarte: después de leer contenido ajeno, pide permiso para visitar direcciones que no escribiste tú ni salieron de una búsqueda, y para recordar algo que no dijiste.
 - «Abrir aplicación» ya no puede ejecutar un binario cualquiera del sistema (por ejemplo, `poweroff`) sin pasar por la aprobación de permisos.
 
 ### Corregido
