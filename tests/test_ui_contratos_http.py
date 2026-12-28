@@ -155,7 +155,7 @@ class UiContratosHttpTests(unittest.TestCase):
 
     def _req(self, method: str, path: str, body=None, *, content_type: str | None = "application/json", origin: str | None = "DEFAULT"):
         raw = None
-        headers = {}
+        headers = {"X-Taki-Isla-Token": self.ui.clave}
         if origin == "DEFAULT":
             headers["Origin"] = self.base
         elif origin is not None:

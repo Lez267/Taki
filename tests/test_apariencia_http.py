@@ -41,7 +41,7 @@ class AparienciaHttpTests(unittest.TestCase):
         conn = http.client.HTTPConnection('127.0.0.1', self.ui.puerto, timeout=2)
         try:
             conn.request(method, path, body=raw if raw is not None else json.dumps(data) if data is not None else None,
-                         headers={'Content-Type': 'application/json', **(headers or {})})
+                         headers={'Content-Type': 'application/json', 'X-Taki-Isla-Token': self.ui.clave, **(headers or {})})
             response = conn.getresponse()
             body = response.read()
             return response.status, json.loads(body) if response.status == 200 else body

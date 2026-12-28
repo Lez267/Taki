@@ -66,23 +66,31 @@ class IslaTests(unittest.TestCase):
             with self.subTest(extra=extra):
                 self.assertEqual(engine_options(extra), ['--permisos', 'consulta'])
 
-    def test_health_requires_child_token_and_real_state(self):
+    def test_health_requires_proof_without_revealing_the_key(self):
+        from taki import acceso
         from taki.isla import probe_health
+        seen = []
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
+                seen.append((self.path, str(self.headers)))
+                reto = self.path.partition('reto=')[2]
                 self.send_response(200)
-                self.send_header('X-Taki-Isla-Token', 'owned-child')
                 self.end_headers()
-                self.wfile.write(json.dumps({'estado': 'esperando'}).encode())
+                self.wfile.write(json.dumps({'taki': True, 'prueba': acceso.probar('owned-child', port, reto)}).encode())
             def log_message(self, *args):
                 pass
         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        port = server.server_port
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            origin = f'http://127.0.0.1:{server.server_port}'
+            origin = f'http://127.0.0.1:{port}'
             self.assertTrue(probe_health(origin, 'owned-child'))
             self.assertFalse(probe_health(origin, 'stale-other-child'))
+            self.assertFalse(probe_health(origin, ''))
+            port += 1  # La prueba de otro motor no sirve en este puerto.
+            self.assertFalse(probe_health(origin, 'owned-child'))
+            self.assertNotIn('owned-child', repr(seen))
         finally:
             server.shutdown()
             server.server_close()

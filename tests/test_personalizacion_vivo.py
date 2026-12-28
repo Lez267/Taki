@@ -40,7 +40,8 @@ class _FakeCerebro:
 
 
 class _SseReader:
-    def __init__(self, url: str):
+    def __init__(self, url: str, clave: str):
+        self.clave = clave
         self.url = url
         self.eventos: queue.Queue[dict] = queue.Queue()
         self._stop = threading.Event()
@@ -53,7 +54,7 @@ class _SseReader:
         assert self._ready.wait(3), "SSE /events no respondió a tiempo"
 
     def _run(self):
-        req = Request(self.url, headers={"Origin": self.url.rsplit("/events", 1)[0]})
+        req = Request(self.url, headers={"Origin": self.url.rsplit("/events", 1)[0], "X-Taki-Isla-Token": self.clave})
         try:
             with urlopen(req, timeout=5) as resp:
                 self._resp = resp
@@ -94,8 +95,9 @@ class _SseReader:
         self._thread.join(timeout=1.0)
 
 
-def _http_json(origin: str, path: str, payload: dict | None = None) -> tuple[int, dict]:
-    headers = {"Origin": origin}
+def _http_json(ui: TakiUI, path: str, payload: dict | None = None) -> tuple[int, dict]:
+    origin = ui.url
+    headers = {"Origin": origin, "X-Taki-Isla-Token": ui.clave}
     data = None
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -195,12 +197,12 @@ class PersonalizacionEnVivoHttpTests(unittest.TestCase):
             )
 
     def test_post_perfil_y_apariencia_actualizan_motor_activo_y_difunden_sse(self):
-        sse = _SseReader(self.ui.url + "/events")
+        sse = _SseReader(self.ui.url + "/events", self.ui.clave)
         sse.start()
         self.addCleanup(sse.close)
 
         st_p, res_p = _http_json(
-            self.ui.url,
+            self.ui,
             "/perfil",
             {
                 "nombre_usuario": "Lezama",
@@ -224,7 +226,7 @@ class PersonalizacionEnVivoHttpTests(unittest.TestCase):
             {"contexto_musical": "Álvaro Díaz, indie", "nombre_asistente": "Kase"},
         )
 
-        st_a, res_a = _http_json(self.ui.url, "/apariencia", {"estilo": "liquid", "tema": "light"})
+        st_a, res_a = _http_json(self.ui, "/apariencia", {"estilo": "liquid", "tema": "light"})
         self.assertEqual(st_a, 200)
         self.assertEqual(res_a["estilo"], "liquid")
         self.assertEqual(res_a["tema"], "light")

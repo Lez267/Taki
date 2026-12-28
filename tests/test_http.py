@@ -26,7 +26,7 @@ class HttpTests(unittest.TestCase):
         self.changed.reset_mock()
 
     def request(self,method='POST',path='/importar_datos',body=b'{}',headers=None):
-        h={'Content-Type':'application/json'}
+        h={'Content-Type':'application/json','X-Taki-Isla-Token':self.ui.clave}
         h.update(headers or {})
         conn=http.client.HTTPConnection('127.0.0.1',self.ui.puerto,timeout=3)
         try:

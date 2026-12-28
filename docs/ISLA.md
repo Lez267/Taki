@@ -40,7 +40,7 @@ python -m taki.isla --url http://127.0.0.1:8765/isla
 
 El icono de la bandeja ofrece Mostrar, Ocultar, Abrir panel completo y Salir. Escape oculta la isla; Ctrl+Q cierra la aplicación; Ctrl+Shift+O abre el panel completo. Tab y Mayús+Tab recorren los controles web. Si no existe bandeja del sistema, Escape o cerrar la ventana termina la aplicación para no dejarla oculta sin acceso. Ocultar conserva activo el asistente. En demostración no se abre un panel real.
 
-`--url` se conecta explícitamente a un asistente que ya está activo y no inicia ni termina ese proceso. Solo acepta HTTP con puerto explícito en `127.0.0.1`, `localhost` o `::1`, y la ruta `/isla`. `localhost` se normaliza a `127.0.0.1`.
+`--url` se conecta explícitamente a un asistente que ya está activo y no inicia ni termina ese proceso. Solo acepta HTTP con puerto explícito en `127.0.0.1`, `localhost` o `::1`, y la ruta `/isla`. `localhost` se normaliza a `127.0.0.1`. Lee la clave de acceso en `acceso.txt`, dentro de la carpeta de datos, así que ambos procesos deben usar la misma.
 
 ## Demostración sin acciones
 
@@ -48,11 +48,11 @@ El icono de la bandeja ofrece Mostrar, Ocultar, Abrir panel completo y Salir. Es
 
 ## Proceso y seguridad del puente
 
-En modo real el lanzador elige un puerto libre e inicia un proceso hijo con el mismo Python: `python -m taki.app --ui --sin-ventana --puerto PUERTO`. Espera un `/estado` válido que presente un token aleatorio propio en `X-Taki-Isla-Token`, obtenido por el servidor de `TAKI_ISLA_TOKEN`. Así no se conecta por accidente a un servicio encontrado en `datos/puerto.txt` o a otro proceso que ocupe el puerto durante el inicio. El archivo de puerto habitual continúa siendo responsabilidad del asistente.
+En modo real el lanzador elige un puerto libre e inicia un proceso hijo con el mismo Python: `python -m taki.app --ui --sin-ventana --puerto PUERTO`. Le entrega una clave aleatoria en `TAKI_ISLA_TOKEN` y espera a que `/salud` demuestre conocerla, sin que ninguno de los dos la envíe. Después, la ventana la añade como `X-Taki-Isla-Token` a cada petición dirigida al motor; la página no puede leerla. Así no se conecta por accidente a un servicio encontrado en `datos/puerto.txt` o a otro proceso que ocupe el puerto durante el inicio. El archivo de puerto habitual continúa siendo responsabilidad del asistente.
 
 Salir termina únicamente el proceso hijo que creó la isla; ante un bloqueo intenta terminarlo y finalmente fuerza su salida. Si el hijo finaliza solo, la isla muestra el error y se cierra. Los mensajes del asistente permanecen en la consola de lanzamiento. `--texto` y `--pulsar` no se admiten porque este proceso no recibe entrada de consola; utiliza el campo de texto de la isla. `--timeout` controla la espera de inicio, por defecto 90 segundos y máximo 600.
 
-QtWebChannel expone solo `window.TakiNative.resize(ancho, alto)`, `.openPanel()` y `.hide()`. Tras crear el puente la página recibe el evento `taki-native-ready`. El puente no expone una terminal ni comandos arbitrarios. Las navegaciones fuera de la isla, las descargas, las ventanas emergentes y las solicitudes de recursos fuera del origen local se bloquean. El botón del panel abre una URL local fija en el navegador habitual.
+QtWebChannel expone solo `window.TakiNative.resize(ancho, alto)`, `.openPanel()` y `.hide()`. Tras crear el puente la página recibe el evento `taki-native-ready`. El puente no expone una terminal ni comandos arbitrarios. Las navegaciones fuera de la isla, las descargas, las ventanas emergentes y las solicitudes de recursos fuera del origen local se bloquean. El botón del panel pide al motor un enlace de un solo uso y lo abre en el navegador habitual.
 
 ## Compatibilidad y comprobación
 

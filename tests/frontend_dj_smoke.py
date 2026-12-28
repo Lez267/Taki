@@ -60,7 +60,7 @@ def main():
         ui.iniciar(False)
         try:
             for delay,fn in [(700,find),(1200,open_dj),(1700,enable),(2400,test),(6400,capture),(6900,disable),(7500,finish)]:Core.QTimer.singleShot(delay,fn)
-            run_desktop(qt,ui.url+'/isla',0)
+            run_desktop(qt,ui.url+'/isla',0,token=ui.clave)
         finally:dj.cerrar();ui.cerrar()
     print(json.dumps({'fallos':failures,'comentarios':len(spoken)},ensure_ascii=False))
     return bool(failures)

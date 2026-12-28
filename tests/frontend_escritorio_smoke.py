@@ -59,7 +59,7 @@ def main():
         try:
             for t,f in [(1800,both),(2000,tray_restore),(2200,permission),(2900,approval),(3600,settings),(4400,visible_desktop),(5200,capture_settings),(6000,verify_export),(6200,adjust_position),(6600,set_position),(7300,check_position),(7700,app.quit)]:Core.QTimer.singleShot(t,f)
             with patch.object(Widgets.QFileDialog,'getSaveFileName',return_value=(str(backup),'JSON')):
-                run_desktop(qt,ui.url+'/isla',0,controller=controller)
+                run_desktop(qt,ui.url+'/isla',0,controller=controller,token=ui.clave)
         finally:ui.cerrar()
     print(json.dumps({'fallos':fail},ensure_ascii=False));return bool(fail)
 if __name__=='__main__':raise SystemExit(main())

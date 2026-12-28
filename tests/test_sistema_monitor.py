@@ -90,7 +90,7 @@ class TestMonitorSistema(unittest.TestCase):
         ui.iniciar(abrir_ventana=False)
         try:
             conn = http.client.HTTPConnection("127.0.0.1", ui.puerto, timeout=3)
-            conn.request("GET", "/sistema")
+            conn.request("GET", "/sistema", headers={"X-Taki-Isla-Token": ui.clave})
             res = conn.getresponse()
             body = json.loads(res.read().decode("utf-8"))
             conn.close()

@@ -45,7 +45,7 @@ class IntegracionTests(unittest.TestCase):
                         item=manager.serializar()['pendientes'][0]
                         conn=http.client.HTTPConnection('127.0.0.1',ui.puerto,timeout=2)
                         body=json.dumps({'id':item['id'],'permitir':True})
-                        conn.request('POST','/permisos',body=body,headers={'Content-Type':'application/json','Origin':ui.url})
+                        conn.request('POST','/permisos',body=body,headers={'Content-Type':'application/json','Origin':ui.url,'X-Taki-Isla-Token':ui.clave})
                         response=conn.getresponse()
                         self.assertEqual(response.status,200)
                         self.assertTrue(json.loads(response.read())['ok']);conn.close()

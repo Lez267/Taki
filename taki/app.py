@@ -1195,6 +1195,8 @@ def main() -> None:
         )
         ui.iniciar(abrir_ventana=not args.sin_ventana)
         console.print(f"[bold magenta]Taki visual activo en:[/bold magenta] {ui.url}\n")
+        if args.sin_ventana and not ui.tiene_ventana:
+            console.print(f"Para abrirlo en un navegador (una sola vez, durante 10 minutos): {ui.enlace_entrada()}\n", soft_wrap=True)
 
     procesar = crear_procesador(
         cerebro,

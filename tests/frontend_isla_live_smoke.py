@@ -36,7 +36,7 @@ def main():
             Core.QTimer.singleShot(2100,expire)
             Core.QTimer.singleShot(3100,lambda:js("document.getElementById('permission-prompt').hidden",hidden))
             Core.QTimer.singleShot(3500,app.quit)
-            run_desktop(qt,ui.url+'/isla',0)
+            run_desktop(qt,ui.url+'/isla',0,token=ui.clave)
         finally:ui.cerrar()
     print({'fallos':failures})
     return bool(failures)

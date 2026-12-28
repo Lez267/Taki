@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import json
 import mimetypes
-import os
 import platform
 import queue
+import secrets
 import shutil
 import socket
 import subprocess
@@ -14,10 +14,13 @@ import time
 import webbrowser
 from dataclasses import dataclass
 from http import HTTPStatus
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Optional
+from urllib.parse import parse_qs, urlsplit
 
+from . import acceso
 from .atajo import guardar_puerto_activo, limpiar_puerto_activo
 from .apariencia import Apariencia, DEFAULT as APARIENCIA_DEFAULT
 from .clima_visual import validar_ciudad
@@ -25,6 +28,13 @@ from .config import BASE_DIR
 
 ASSETS_DIR = BASE_DIR / "assets"
 HTML_FILE = ASSETS_DIR / "taki3d.html"
+# Un enlace de entrada sirve una sola vez y solo durante este tiempo.
+VIGENCIA_ENTRADA_S = 600
+PAGINA_SIN_ACCESO = """<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Taki</title>
+<body style="font:16px system-ui;max-width:34rem;margin:15vh auto;padding:0 1.5rem;line-height:1.5">
+<h1 style="font-size:1.4rem">Abre Taki desde su ventana</h1>
+<p>Por seguridad, esta dirección solo funciona si Taki te dio el enlace. Ábrelo desde su icono o,
+si lo iniciaste en una consola, usa el enlace de entrada que aparece allí.</p></body></html>"""
 
 
 @dataclass(frozen=True)
@@ -128,6 +138,12 @@ class TakiUI:
         self._trabajos = threading.BoundedSemaphore(4)
         self.puerto = puerto if puerto_exacto else _puerto_libre(puerto)
         self.url = f"http://127.0.0.1:{self.puerto}"
+        self._clave_dueno = acceso.recoger_clave_del_dueno()
+        self.clave = self._clave_dueno or secrets.token_urlsafe(32)
+        # El navegador recibe otra clave: solo sirve en su cookie, nunca como cabecera.
+        self._sesion_navegador = secrets.token_urlsafe(32)
+        self._cookie = f"taki_acceso_{self.puerto}"
+        self._entradas: dict[str, float] = {}
         self._lock = threading.Lock()
         self._clientes: list[queue.Queue[str]] = []
         self._estado: dict = {
@@ -142,6 +158,24 @@ class TakiUI:
         self._cam_ts: float = 0.0
         self._server: Optional[ThreadingHTTPServer] = None
         self._thread: Optional[threading.Thread] = None
+
+    @property
+    def tiene_ventana(self) -> bool:
+        """Indica si lo inició la isla o el escritorio, que ya conocen la clave."""
+        return bool(self._clave_dueno)
+
+    def enlace_entrada(self) -> str:
+        """Crea un enlace de un solo uso para abrir la interfaz en un navegador."""
+        codigo = secrets.token_urlsafe(24)
+        ahora = time.monotonic()
+        with self._lock:
+            self._entradas = {c: v for c, v in self._entradas.items() if v > ahora}
+            self._entradas[codigo] = ahora + VIGENCIA_ENTRADA_S
+        return f"{self.url}/entrar?codigo={codigo}"
+
+    def _consumir_entrada(self, codigo: str) -> bool:
+        with self._lock:
+            return self._entradas.pop(codigo, 0.0) > time.monotonic()
 
     def ultimo_frame(self, max_antiguedad: float = 10.0) -> Optional[tuple[bytes, str]]:
         """Devuelve el último frame en vivo de la pantalla compartida si está fresco."""
@@ -324,8 +358,8 @@ class TakiUI:
             return _handle
 
         def _post_salir(req, _data: dict, _raw: bytes) -> Optional[dict]:
-            token = os.environ.get("TAKI_ISLA_TOKEN", "")
-            if not token or req.headers.get("X-Taki-Isla-Token") != token:
+            # Solo la ventana que inició este motor puede cerrarlo.
+            if not acceso.coincide(req.headers.get(acceso.CABECERA), ui._clave_dueno):
                 req.send_error(HTTPStatus.FORBIDDEN)
                 return None
             if ui.on_salir:
@@ -396,6 +430,7 @@ class TakiUI:
             "/callar": _RutaPost("empty", _post_callar),
             "/cancelar": _RutaPost("empty", _post_cancelar),
             "/hotkey": _RutaPost("empty", _post_hotkey),
+            "/entrada": _RutaPost("empty", lambda _r, _d, _b: {"ok": True, "enlace": ui.enlace_entrada()}),
             "/nueva_charla": _RutaPost("empty", _post_nueva_charla),
             # Endpoints JSON de conversación, configuración y control
             "/enviar": _RutaPost("json", _post_enviar),
@@ -457,6 +492,50 @@ class TakiUI:
                     return False
                 return True
 
+            def _identificado(self) -> bool:
+                """Acepta la clave del motor o la cookie que entrega un enlace de entrada."""
+                if acceso.coincide(self.headers.get(acceso.CABECERA), ui.clave):
+                    return True
+                try:
+                    galleta = SimpleCookie(self.headers.get("Cookie", "")).get(ui._cookie)
+                except CookieError:
+                    galleta = None
+                if galleta is not None and acceso.coincide(galleta.value, ui._sesion_navegador):
+                    return True
+                if self.command == "GET" and self.path.split("?", 1)[0] in ("/", "/isla", "/entrar"):
+                    self._html(PAGINA_SIN_ACCESO.encode("utf-8"), HTTPStatus.UNAUTHORIZED)
+                else:
+                    self._json({"ok": False, "error": "Acceso no autorizado."}, HTTPStatus.UNAUTHORIZED)
+                return False
+
+            def _html(self, body: bytes, status=HTTPStatus.OK):
+                self.send_response(status)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _publico(self) -> bool:
+                """Atiende lo único que no exige identificarse. No contiene datos ni acciones."""
+                partes = urlsplit(self.path)
+                if partes.path == "/salud":
+                    reto = (parse_qs(partes.query).get("reto") or [""])[0]
+                    self._json({"taki": True, "prueba": acceso.probar(ui.clave, ui.puerto, reto)})
+                    return True
+                if partes.path == "/entrar":
+                    if not ui._consumir_entrada((parse_qs(partes.query).get("codigo") or [""])[0]) and not self._identificado():
+                        return True
+                    self.send_response(HTTPStatus.SEE_OTHER)
+                    self.send_header("Set-Cookie", f"{ui._cookie}={ui._sesion_navegador}; Path=/; HttpOnly; SameSite=Strict")
+                    self.send_header("Location", "/")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Referrer-Policy", "no-referrer")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return True
+                return False
+
             def _json(self, data: dict, status=HTTPStatus.OK):
                 body = json.dumps(data, ensure_ascii=False).encode("utf-8")
                 self.send_response(status)
@@ -467,7 +546,10 @@ class TakiUI:
                 self.wfile.write(body)
 
             def do_GET(self):
-                if not self._origen_confiable():
+                if not self._origen_confiable() or self._publico():
+                    return
+                # Los archivos de la interfaz son los mismos que publica el repositorio.
+                if not self.path.startswith("/assets/") and not self._identificado():
                     return
                 get_handler = rutas_get_json.get(self.path)
                 if get_handler is not None:
@@ -492,7 +574,6 @@ class TakiUI:
                         data = dict(ui._estado)
                     body = json.dumps(data, ensure_ascii=False).encode("utf-8")
                     self.send_response(HTTPStatus.OK)
-                    self.send_header("X-Taki-Isla-Token", os.environ.get("TAKI_ISLA_TOKEN", ""))
                     self.send_header("Content-Type", "application/json; charset=utf-8")
                     self.send_header("Cache-Control", "no-store")
                     self.send_header("Content-Length", str(len(body)))
@@ -584,7 +665,7 @@ class TakiUI:
                 self.send_error(HTTPStatus.NOT_FOUND)
 
             def do_POST(self):
-                if not self._origen_confiable():
+                if not self._origen_confiable() or not self._identificado():
                     return
                 ruta = rutas_post.get(self.path)
                 if ruta is None:
@@ -633,7 +714,7 @@ class TakiUI:
                     self._json({"ok": False, "error": "No pude completar la operación."}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
         self._server = ThreadingHTTPServer(("127.0.0.1", self.puerto), Handler)
-        guardar_puerto_activo(self.puerto)
+        guardar_puerto_activo(self.puerto, self.clave)
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
         self._thread.start()
 
@@ -641,6 +722,7 @@ class TakiUI:
             self._abrir_app()
 
     def _abrir_app(self) -> None:
+        enlace = self.enlace_entrada()
         if platform.system() == "Windows":
             for exe in (
                 shutil.which("msedge"),
@@ -650,28 +732,28 @@ class TakiUI:
             ):
                 if exe and Path(exe).exists():
                     subprocess.Popen(
-                        [exe, f"--app={self.url}", "--window-size=1080,680"],
+                        [exe, f"--app={enlace}", "--window-size=1080,680"],
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
                     )
                     return
-            webbrowser.open(self.url)
+            webbrowser.open(enlace)
             return
 
         for cmd in ("google-chrome", "chromium", "chromium-browser", "brave-browser", "microsoft-edge"):
             exe = shutil.which(cmd)
             if exe:
                 subprocess.Popen(
-                    [exe, f"--app={self.url}", "--window-size=480,720"],
+                    [exe, f"--app={enlace}", "--window-size=480,720"],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
                 return
-        webbrowser.open(self.url)
+        webbrowser.open(enlace)
 
     def cerrar(self) -> None:
-        limpiar_puerto_activo()
+        limpiar_puerto_activo(self.clave)
         if self._server is not None:
             try:
                 self._server.shutdown()

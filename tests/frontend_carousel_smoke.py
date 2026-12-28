@@ -54,7 +54,7 @@ def main():
                     (4600,lambda:ui.publicar('clima',etiqueta='Xalapa')),(5100,lambda:ui.publicar('hablando',jarvis='Clima de Xalapa')),(5500,lambda:ui.publicar('esperando')),(5900,lambda:inspect('clima','taki-compacta-clima-auto.png')),
                     (6200,lambda:ui.publicar('agenda')),(7000,lambda:inspect('agenda','taki-compacta-agenda-auto.png')),(7250,manual_panel),(7650,collapse),(8150,permission),(8850,inspect_permission)]
             for delay,fn in events:Core.QTimer.singleShot(delay,fn)
-            run_desktop(qt,ui.url+'/isla',0)
+            run_desktop(qt,ui.url+'/isla',0,token=ui.clave)
         finally:ui.cerrar()
     print(json.dumps({'fallos':fail},ensure_ascii=False));return bool(fail)
 if __name__=='__main__':raise SystemExit(main())
